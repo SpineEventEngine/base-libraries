@@ -203,6 +203,24 @@ public object Stringifiers {
     public fun forLong(): Stringifier<Long> = LongStringifier.getInstance()
 
     /**
+     * Obtains the `Stringifier` for `Float` values.
+     *
+     * The values are converted with [java.lang.Float.toString] and parsed with
+     * [java.lang.Float.valueOf].
+     */
+    @JvmStatic
+    public fun forFloat(): Stringifier<Float> = FloatStringifier.getInstance()
+
+    /**
+     * Obtains the `Stringifier` for `Double` values.
+     *
+     * The values are converted with [java.lang.Double.toString] and parsed with
+     * [java.lang.Double.valueOf].
+     */
+    @JvmStatic
+    public fun forDouble(): Stringifier<Double> = DoubleStringifier.getInstance()
+
+    /**
      * Obtains a `Stringifier` for `String` values, which simply returns the given string.
      */
     @JvmStatic
