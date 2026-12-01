@@ -62,6 +62,12 @@ internal class StringifiersSpec : UtilityClassTest<Stringifiers>(Stringifiers::c
         fun long() = checkStringifies(1L, "1")
 
         @Test
+        fun float() = checkStringifies(0.5f, "0.5")
+
+        @Test
+        fun double() = checkStringifies(0.5, "0.5")
+
+        @Test
         fun String() {
             val theString = "some-string"
             checkStringifies(theString, theString)

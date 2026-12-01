@@ -29,7 +29,9 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.collect.Maps.newHashMap;
 import static io.spine.protobuf.Messages.isMessageClass;
 import static io.spine.string.Stringifiers.forBoolean;
+import static io.spine.string.Stringifiers.forDouble;
 import static io.spine.string.Stringifiers.forDuration;
+import static io.spine.string.Stringifiers.forFloat;
 import static io.spine.string.Stringifiers.forInteger;
 import static io.spine.string.Stringifiers.forLong;
 import static io.spine.string.Stringifiers.forString;
@@ -57,6 +59,8 @@ public final class StringifierRegistry {
                 forBoolean(),
                 forInteger(),
                 forLong(),
+                forFloat(),
+                forDouble(),
                 forString(),
                 forTimestamp(),
                 forDuration()
