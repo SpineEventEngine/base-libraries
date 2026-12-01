@@ -1202,31 +1202,42 @@ message EntityOption {
     // The type of the entity.
     Kind kind = 1;
 
-    // The level of visibility of the entity to queries.
+    // The visibility of an entity state outside the Bounded Context that serves the entity.
+    //
+    // Inside this Bounded Context, the state can be subscribed to and queried at any level.
+    // The level tells whether client-side applications and other Bounded Contexts can
+    // read the state too.
+    //
     enum Visibility {
+        option allow_alias = true;
 
-        // Default visibility is different for different types of entities:
-        //  - for projections, "FULL" is default;
-        //  - for aggregates, process managers, and other entities, "NONE" is default.
-        //
-        DEFAULT = 0;
+        // Client-side applications can subscribe to the entity state and query it.
+        // Other Bounded Contexts can subscribe to it.
+        PUBLIC = 0;
 
-        // The entity is not visible to queries.
-        NONE = 1;
+        // Deprecated: an alias of `PUBLIC`; use it instead.
+        DEFAULT = 0 [deprecated = true];
 
-        // Client-side applications can subscribe to updates of entities of this type.
-        SUBSCRIBE = 2;
+        // Deprecated: treated as `INTERNAL`; use it instead.
+        NONE = 1 [deprecated = true];
 
-        // Client-side applications can query this type of entities.
-        QUERY = 3;
+        // Deprecated: treated as `PUBLIC`; use it instead.
+        SUBSCRIBE = 2 [deprecated = true];
 
-        // Client-side applications can subscribe and query this type of entity.
-        FULL = 4;
+        // Deprecated: treated as `PUBLIC`; use it instead.
+        QUERY = 3 [deprecated = true];
+
+        // Deprecated: treated as `PUBLIC`; use it instead.
+        FULL = 4 [deprecated = true];
+
+        // Only the Bounded Context that serves the entity can subscribe to the entity state
+        // and query it.
+        INTERNAL = 5;
     }
 
-    // The visibility of the entity.
+    // The visibility of the entity state.
     //
-    // If not defined, the value of this option is `DEFAULT`.
+    // If not set, the visibility is `PUBLIC` for every kind of entity.
     //
     Visibility visibility = 2;
 }

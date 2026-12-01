@@ -24,25 +24,17 @@ option java_multiple_files = true;
 option java_outer_classname = "EntityOptionsTestProto";
 
 
-message FullAccessAggregate {
+message PublicAggregate {
     option (entity).kind = AGGREGATE;
-    // Do not specify visibility, assuming FULL.
+    // Do not specify visibility, assuming `PUBLIC`.
 
     uint64 id = 1;
     string name = 2;
 }
 
-message SubscribableAggregate {
+message InternalAggregate {
     option (entity).kind = AGGREGATE;
-    option (entity).visibility = SUBSCRIBE;
-
-    uint64 id = 1;
-    string description = 2;
-}
-
-message HiddenAggregate {
-    option (entity).kind = AGGREGATE;
-    option (entity).visibility = NONE;
+    option (entity).visibility = INTERNAL;
 
     string uuid = 1;
     string secret = 2;

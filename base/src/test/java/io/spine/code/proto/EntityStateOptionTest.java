@@ -17,10 +17,11 @@ package io.spine.code.proto;
 import com.google.protobuf.Descriptors.Descriptor;
 import io.spine.option.EntityOption.Kind;
 import io.spine.option.EntityOption.Visibility;
+import io.spine.test.code.proto.EsoDefaultVisibilityProjection;
 import io.spine.test.code.proto.EsoEntity;
+import io.spine.test.code.proto.EsoInternalAggregate;
+import io.spine.test.code.proto.EsoInternalPm;
 import io.spine.test.code.proto.EsoPublicProjection;
-import io.spine.test.code.proto.EsoSecretAggregate;
-import io.spine.test.code.proto.EsoSubscribablePm;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -29,10 +30,8 @@ import static io.spine.option.EntityOption.Kind.AGGREGATE;
 import static io.spine.option.EntityOption.Kind.ENTITY;
 import static io.spine.option.EntityOption.Kind.PROCESS_MANAGER;
 import static io.spine.option.EntityOption.Kind.PROJECTION;
-import static io.spine.option.EntityOption.Visibility.FULL;
-import static io.spine.option.EntityOption.Visibility.NONE;
-import static io.spine.option.EntityOption.Visibility.QUERY;
-import static io.spine.option.EntityOption.Visibility.SUBSCRIBE;
+import static io.spine.option.EntityOption.Visibility.INTERNAL;
+import static io.spine.option.EntityOption.Visibility.PUBLIC;
 
 @DisplayName("`EntityStateOption` should")
 class EntityStateOptionTest {
@@ -40,25 +39,31 @@ class EntityStateOptionTest {
     @Test
     @DisplayName("obtain value for an `ENTITY` kind")
     void entity() {
-        assertOption(EsoEntity.getDescriptor(), ENTITY, QUERY);
+        assertOption(EsoEntity.getDescriptor(), ENTITY, PUBLIC);
     }
 
     @Test
     @DisplayName("obtain value for an `AGGREGATE` kind")
     void aggregate() {
-        assertOption(EsoSecretAggregate.getDescriptor(), AGGREGATE, NONE);
+        assertOption(EsoInternalAggregate.getDescriptor(), AGGREGATE, INTERNAL);
     }
 
     @Test
     @DisplayName("obtain value for an `PROCESS_MANAGER` kind")
     void processManager() {
-        assertOption(EsoSubscribablePm.getDescriptor(), PROCESS_MANAGER, SUBSCRIBE);
+        assertOption(EsoInternalPm.getDescriptor(), PROCESS_MANAGER, INTERNAL);
     }
 
     @Test
     @DisplayName("obtain value for an `PROJECTION` kind")
     void projection() {
-        assertOption(EsoPublicProjection.getDescriptor(), PROJECTION, FULL);
+        assertOption(EsoPublicProjection.getDescriptor(), PROJECTION, PUBLIC);
+    }
+
+    @Test
+    @DisplayName("accept the deprecated `DEFAULT` visibility as `PUBLIC`")
+    void deprecatedDefault() {
+        assertOption(EsoDefaultVisibilityProjection.getDescriptor(), PROJECTION, PUBLIC);
     }
 
     @Test
