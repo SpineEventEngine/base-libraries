@@ -1211,8 +1211,11 @@ message EntityOption {
     enum Visibility {
         option allow_alias = true;
 
-        // Client-side applications can subscribe to the entity state and query it.
-        // Other Bounded Contexts can subscribe to it.
+        // The entity state is shared beyond the Bounded Context that serves the entity.
+        //
+        // Client-side applications can subscribe to the state and query it.
+        // So can other Bounded Contexts, which query the state through the client API.
+        //
         PUBLIC = 0;
 
         // Deprecated: an alias of `PUBLIC`; use it instead.
