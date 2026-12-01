@@ -48,7 +48,7 @@ internal class DoubleStringifierSpec :
     fun `convert 'NaN' forward and backward`() {
         val str = stringifier().convert(Double.NaN)
         str shouldBe "NaN"
-        parser().convert(str)!!.isNaN() shouldBe true
+        parser().convert(str)?.isNaN() shouldBe true
     }
 
     @Test

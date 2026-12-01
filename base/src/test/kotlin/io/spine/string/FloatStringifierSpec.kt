@@ -48,7 +48,7 @@ internal class FloatStringifierSpec :
     fun `convert 'NaN' forward and backward`() {
         val str = stringifier().convert(Float.NaN)
         str shouldBe "NaN"
-        parser().convert(str)!!.isNaN() shouldBe true
+        parser().convert(str)?.isNaN() shouldBe true
     }
 
     @Test
