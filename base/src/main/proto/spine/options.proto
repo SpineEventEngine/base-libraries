@@ -1230,8 +1230,11 @@ message EntityOption {
         // Deprecated: treated as `PUBLIC`; use it instead.
         FULL = 4 [deprecated = true];
 
-        // Only the Bounded Context that serves the entity can subscribe to the entity state
-        // and query it.
+        // The entity state stays inside the Bounded Context that serves the entity.
+        //
+        // Client-side applications can neither subscribe to the state nor query it.
+        // Neither can other Bounded Contexts, even through the client API.
+        //
         INTERNAL = 5;
     }
 
