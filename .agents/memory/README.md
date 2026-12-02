@@ -8,6 +8,11 @@ This complements Claude Code's built-in per-developer auto-memory:
 team-shareable knowledge lives here; personal preferences and ephemeral
 state live in the auto-memory.
 
+This README is shared: in a repository that pulls from `config`, every
+`./config/pull` replaces it with `config`'s copy, so change it in the
+`config` repository. `MEMORY.md` and the memory files belong to the
+repository, and `pull` never touches them.
+
 ## Layout
 
     .agents/memory/
@@ -60,13 +65,15 @@ from knowing this?* If no, it belongs in auto-memory.
 
 ## Write protocol
 
-1. Write the file **uncommitted** in the working tree.
-2. **Surface the change** in the same turn so the human can review.
-3. **Do not auto-commit** memory edits as part of an unrelated PR — memory
-   changes should be reviewable on their own.
-4. **Correct in place** when an existing memory turns out wrong; `git blame`
+1. **Ship memory with the work that taught it.** Commit the memory edit on
+   the current branch, in the same PR as the change it came from. A separate
+   memory-only PR needs a full CI run for a Markdown edit, so do not open
+   one. Committing still follows the authorization rules in `AGENTS.md`.
+2. **Surface the change** in the same turn, and list the memory commit in
+   the PR description, so reviewers see it with the rest of the PR.
+3. **Correct in place** when an existing memory turns out wrong; `git blame`
    carries the history.
-5. **Propose deletion explicitly** when a memory has gone stale, rather
+4. **Propose deletion explicitly** when a memory has gone stale, rather
    than silently editing it out.
 
 ## Updating the index

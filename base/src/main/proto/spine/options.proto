@@ -576,16 +576,24 @@ extend google.protobuf.MessageOptions {
     // 1. This type is internal to the Spine Event Engine framework. It is not a part of
     // the public API, and must not be used by framework users.
     //
-    // 2. The type is internal to a bounded context, artifact of which exposes the type to
+    // 2. The type is internal to a Bounded Context, an artifact of which exposes the type to
     // the outside world (presumably for historical reasons).
     //
-    // The type with such an option can be used only inside the bounded context that declares it.
+    // The type with such an option can be used only inside the Bounded Context that declares it.
     //
-    // The type must not be used neither for inbound (i.e. being sent to the bounded context
-    // that declares this type) nor for outbound communication (i.e. being sent by this
-    // bounded context outside).
+    // The type must be used neither for inbound communication (i.e. being sent to the Bounded
+    // Context that declares this type) nor for outbound communication (i.e. being sent by this
+    // Bounded Context outside).
+    //
+    // An entity state with this option stays inside the Bounded Context that serves the entity.
+    // Client-side applications can neither subscribe to the state nor query it.
+    // Neither can other Bounded Contexts, even through the client API.
     //
     // An attempt to violate these usage restrictions will result in a runtime error.
+    //
+    // This option takes precedence over the `internal_all` option of the file declaring the type.
+    // Setting it to `false` makes the type available outside the Bounded Context, even if
+    // the file is marked with `internal_all`.
     //
     bool internal_type = 73911;
 
@@ -658,6 +666,8 @@ extend google.protobuf.FileOptions {
     //
     // For more information on such restrictions please see the documentation of
     // the type option called `internal_type`.
+    //
+    // A type declared in such a file can opt out by setting its `internal_type` option to `false`.
     //
     // If a file contains a declaration of a `service`, this option will NOT be applied to it.
     // A service is not a data type, and therefore, this option does not apply to it.
@@ -1173,6 +1183,10 @@ message GoesOption {
 // In JVM projects, the file declaring an entity state must set the `java_multiple_files` option
 // to `true` because the Java class of the state must be a top-level class.
 //
+// An entity state is available outside the Bounded Context that serves the entity, unless
+// the `internal_type` option of the state or the `internal_all` option of its file marks
+// the state as internal.
+//
 message EntityOption {
 
     // A type of an entity for state of which the message is defined.
@@ -1202,33 +1216,38 @@ message EntityOption {
     // The type of the entity.
     Kind kind = 1;
 
-    // The level of visibility of the entity to queries.
+    // Deprecated: use the `internal_type` or `internal_all` option instead.
     enum Visibility {
+        option deprecated = true;
 
-        // Default visibility is different for different types of entities:
-        //  - for projections, "FULL" is default;
-        //  - for aggregates, process managers, and other entities, "NONE" is default.
+        // Deprecated: has no effect.
         //
-        DEFAULT = 0;
+        // The `internal_type` and `internal_all` options decide whether the entity state is
+        // internal. If neither is set, the entity state is not internal.
+        //
+        DEFAULT = 0 [deprecated = true];
 
-        // The entity is not visible to queries.
-        NONE = 1;
+        // Deprecated: treated as `(internal_type) = true`; use that option instead.
+        NONE = 1 [deprecated = true];
 
-        // Client-side applications can subscribe to updates of entities of this type.
-        SUBSCRIBE = 2;
+        // Deprecated: treated as `(internal_type) = false`; use that option instead.
+        SUBSCRIBE = 2 [deprecated = true];
 
-        // Client-side applications can query this type of entities.
-        QUERY = 3;
+        // Deprecated: treated as `(internal_type) = false`; use that option instead.
+        QUERY = 3 [deprecated = true];
 
-        // Client-side applications can subscribe and query this type of entity.
-        FULL = 4;
+        // Deprecated: treated as `(internal_type) = false`; use that option instead.
+        FULL = 4 [deprecated = true];
     }
 
-    // The visibility of the entity.
+    // Deprecated: use the `internal_type` or `internal_all` option instead.
     //
-    // If not defined, the value of this option is `DEFAULT`.
+    // A value set here still counts when telling whether the entity state is internal,
+    // as documented for each value. The `internal_type` option of the same entity state
+    // takes precedence over this field, which in turn takes precedence over
+    // the `internal_all` option of the file.
     //
-    Visibility visibility = 2;
+    Visibility visibility = 2 [deprecated = true];
 }
 
 // Defines a common type for message types declared in the same proto file.

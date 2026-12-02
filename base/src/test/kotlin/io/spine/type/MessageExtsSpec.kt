@@ -14,12 +14,14 @@
 
 package io.spine.type
 
+import com.google.protobuf.DynamicMessage
 import com.google.protobuf.StringValue
 import io.kotest.matchers.shouldBe
-import io.spine.annotation.Internal
 import io.spine.given.type.ExplicitInternalType
+import io.spine.given.type.ExplicitNonInternalType
+import io.spine.given.type.FullVisibilityInInternalFile
 import io.spine.given.type.ImplicitInternalType
-import io.spine.testing.StubMessage
+import io.spine.given.type.NoneVisibilityState
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -37,12 +39,7 @@ internal class MessageExtsSpec {
     `tell if a message is internal` {
 
         @Test
-        fun `by class annotation`() {
-            StubInternalMessage().isInternal() shouldBe true
-        }
-
-        @Test
-        fun `by explicit type option, if class is not annotated`() {
+        fun `by explicit type option`() {
             ExplicitInternalType.getDefaultInstance().isInternal() shouldBe true
         }
 
@@ -50,15 +47,34 @@ internal class MessageExtsSpec {
         fun `by taking the 'internal_all' option from the declaring file`() {
             ImplicitInternalType.getDefaultInstance().isInternal() shouldBe true
         }
+
+        @Test
+        fun `letting 'internal_type' set to 'false' override 'internal_all'`() {
+            ExplicitNonInternalType.getDefaultInstance().isInternal() shouldBe false
+        }
+
+        @Test
+        fun `by the deprecated entity visibility`() {
+            NoneVisibilityState.getDefaultInstance().isInternal() shouldBe true
+            FullVisibilityInInternalFile.getDefaultInstance().isInternal() shouldBe false
+        }
+
+        @Test
+        fun `by the descriptor of a message which is not generated`() {
+            DynamicMessage.getDefaultInstance(ImplicitInternalType.getDescriptor())
+                .isInternal() shouldBe true
+            DynamicMessage.getDefaultInstance(ExplicitNonInternalType.getDescriptor())
+                .isInternal() shouldBe false
+        }
     }
 
     @Test
     fun `tell if a message class is internal`() {
         ExplicitInternalType::class.java.isInternal() shouldBe true
         ImplicitInternalType::class.java.isInternal() shouldBe true
+        ExplicitNonInternalType::class.java.isInternal() shouldBe false
+        NoneVisibilityState::class.java.isInternal() shouldBe true
+        FullVisibilityInInternalFile::class.java.isInternal() shouldBe false
         StringValue::class.java.isInternal() shouldBe false
     }
 }
-
-@Internal
-private class StubInternalMessage: StubMessage()

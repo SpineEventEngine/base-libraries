@@ -29,36 +29,33 @@ import static io.spine.option.EntityOption.Kind.AGGREGATE;
 import static io.spine.option.EntityOption.Kind.ENTITY;
 import static io.spine.option.EntityOption.Kind.PROCESS_MANAGER;
 import static io.spine.option.EntityOption.Kind.PROJECTION;
-import static io.spine.option.EntityOption.Visibility.FULL;
-import static io.spine.option.EntityOption.Visibility.NONE;
-import static io.spine.option.EntityOption.Visibility.QUERY;
-import static io.spine.option.EntityOption.Visibility.SUBSCRIBE;
 
 @DisplayName("`EntityStateOption` should")
+@SuppressWarnings("deprecation") // Checks reading of the deprecated `visibility` option.
 class EntityStateOptionTest {
 
     @Test
     @DisplayName("obtain value for an `ENTITY` kind")
     void entity() {
-        assertOption(EsoEntity.getDescriptor(), ENTITY, QUERY);
+        assertOption(EsoEntity.getDescriptor(), ENTITY, Visibility.QUERY);
     }
 
     @Test
     @DisplayName("obtain value for an `AGGREGATE` kind")
     void aggregate() {
-        assertOption(EsoSecretAggregate.getDescriptor(), AGGREGATE, NONE);
+        assertOption(EsoSecretAggregate.getDescriptor(), AGGREGATE, Visibility.NONE);
     }
 
     @Test
     @DisplayName("obtain value for an `PROCESS_MANAGER` kind")
     void processManager() {
-        assertOption(EsoSubscribablePm.getDescriptor(), PROCESS_MANAGER, SUBSCRIBE);
+        assertOption(EsoSubscribablePm.getDescriptor(), PROCESS_MANAGER, Visibility.SUBSCRIBE);
     }
 
     @Test
     @DisplayName("obtain value for an `PROJECTION` kind")
     void projection() {
-        assertOption(EsoPublicProjection.getDescriptor(), PROJECTION, FULL);
+        assertOption(EsoPublicProjection.getDescriptor(), PROJECTION, Visibility.FULL);
     }
 
     @Test

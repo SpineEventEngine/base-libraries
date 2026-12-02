@@ -23,14 +23,13 @@ import static io.spine.type.PubPreconditions.requireInternal;
 import static java.lang.String.format;
 
 /**
- * Thrown when a Protobuf type having the {@code internal_type} option is sent
+ * Thrown when a Protobuf type internal to a bounded context is sent
  * to a bounded context that does not declare it. Or, when the declaring bounded context attempts
  * to send this type outside.
  *
- * <p>A Java type corresponding to a Protobuf type with the {@code internal_type} option
- * is expected to be annotated as {@link io.spine.annotation.Internal Internal}.
- *
- * @see io.spine.annotation.Internal
+ * <p>Whether a type is internal is decided by its Protobuf options, such as
+ * {@code internal_type} of the type and {@code internal_all} of its file.
+ * Annotations of the Java class are not taken into account.
  */
 public class UnpublishedLanguageException extends RuntimeException {
 
@@ -53,7 +52,7 @@ public class UnpublishedLanguageException extends RuntimeException {
      * @param msg
      *         the message to report
      * @throws IllegalArgumentException
-     *         if the message is not annotated as internal
+     *         if the type of the message is not internal
      */
     public UnpublishedLanguageException(Message msg) {
         this(TypeName.of(requireInternal(msg)));
