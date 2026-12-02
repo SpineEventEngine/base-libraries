@@ -14,15 +14,13 @@
 
 package io.spine.type;
 
-import com.google.protobuf.Any;
-import com.google.protobuf.Descriptors;
-import com.google.protobuf.Message;
-import io.spine.annotation.Internal;
-import io.spine.testing.StubMessage;
+import io.spine.given.type.ExplicitInternalType;
+import io.spine.given.type.ExplicitNonInternalType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @DisplayName("`UnpublishedLanguageException` should")
 class UnpublishedLanguageExceptionTest {
@@ -30,33 +28,20 @@ class UnpublishedLanguageExceptionTest {
     @Test
     @DisplayName("contain the name of the type in its message")
     void containTypeName() {
-        var msg = new SecretMessage();
-
-        assertThat(SecretMessage.class.isAnnotationPresent(Internal.class))
-                .isTrue();
-
+        var msg = ExplicitInternalType.getDefaultInstance();
         var typeName = TypeName.of(msg);
+
         var exception = new UnpublishedLanguageException(msg);
 
         assertThat(exception.getMessage()).contains(typeName.toString());
     }
 
-    /**
-     * A stub implementation of the {@code Message} interface, which is
-     * annotated as internal, and tries to pretend being {@code Any}
-     * so that its type name can be obtained.
-     */
-    @Internal
-    private static class SecretMessage extends StubMessage {
+    @Test
+    @DisplayName("not accept a message which is not internal")
+    void rejectPublishedType() {
+        var msg = ExplicitNonInternalType.getDefaultInstance();
 
-        @Override
-        public Message getDefaultInstanceForType() {
-            return Any.getDefaultInstance();
-        }
-
-        @Override
-        public Descriptors.Descriptor getDescriptorForType() {
-            return Any.getDescriptor();
-        }
+        assertThrows(IllegalArgumentException.class,
+                     () -> new UnpublishedLanguageException(msg));
     }
 }

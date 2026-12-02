@@ -16,11 +16,11 @@ package io.spine.type
 
 import com.google.protobuf.Message
 import com.google.protobuf.Timestamp
-import io.spine.annotation.Internal
 import io.spine.given.type.ExplicitInternalType
 import io.spine.given.type.ExplicitNonInternalType
+import io.spine.given.type.FullVisibilityInInternalFile
 import io.spine.given.type.ImplicitInternalType
-import io.spine.testing.StubMessage
+import io.spine.given.type.NoneVisibilityState
 import java.lang.IllegalArgumentException
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
@@ -46,7 +46,6 @@ internal class PubPreconditionsSpec {
 
         assertDoesNotThrow(ExplicitInternalType.getDefaultInstance())
         assertDoesNotThrow(ImplicitInternalType.getDefaultInstance())
-        assertDoesNotThrow(StubInternalMsg())
     }
 
     @Test
@@ -66,7 +65,22 @@ internal class PubPreconditionsSpec {
         assertDoesNotThrow(ExplicitNonInternalType.getDefaultInstance())
         assertDoesNotThrow(Timestamp.getDefaultInstance())
     }
-}
 
-@Internal
-private class StubInternalMsg: StubMessage()
+    @Test
+    fun `require a class of messages to be published`() {
+
+        fun assertThrowsOn(cls: Class<out Message>) = assertThrows<UnpublishedLanguageException> {
+            requirePublished(cls)
+        }
+
+        fun assertDoesNotThrow(cls: Class<out Message>) = assertDoesNotThrow {
+            requirePublished(cls)
+        }
+
+        assertThrowsOn(ExplicitInternalType::class.java)
+        assertThrowsOn(NoneVisibilityState::class.java)
+
+        assertDoesNotThrow(ExplicitNonInternalType::class.java)
+        assertDoesNotThrow(FullVisibilityInInternalFile::class.java)
+    }
+}

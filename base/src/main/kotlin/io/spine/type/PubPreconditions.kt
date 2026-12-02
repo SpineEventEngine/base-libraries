@@ -17,22 +17,23 @@
 package io.spine.type
 
 import com.google.errorprone.annotations.CanIgnoreReturnValue
+import com.google.protobuf.Descriptors.Descriptor
 import com.google.protobuf.Message
-import io.spine.annotation.Internal
 import io.spine.protobuf.defaultInstance
 
 /**
- * Verifies that the given message instance is annotated with
- * [io.spine.annotation.Internal] and if so, returns it.
+ * Verifies that the given message is internal to the Bounded Context that declares
+ * its type and if so, returns it.
  *
  * @throws IllegalArgumentException
  *          if the message is not internal.
+ * @see Descriptor.isEffectivelyInternal
  */
 @CanIgnoreReturnValue
 public fun requireInternal(msg: Message): Message {
     require(msg.isInternal()) {
-        "The message class `${msg::class.java.canonicalName}` is not" +
-                " annotated as `${Internal::class.java.canonicalName}`."
+        "The message type `${msg.descriptorForType.fullName}` is not internal." +
+                " Set its `internal_type` option to `true`."
     }
     return msg
 }
@@ -64,5 +65,4 @@ public fun <M : Message> requirePublished(cls: Class<M>): Class<M> {
     }
     return cls
 }
-
 
