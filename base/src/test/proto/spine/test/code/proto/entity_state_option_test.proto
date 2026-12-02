@@ -24,27 +24,21 @@ option java_outer_classname = "EntityStateOptionTestProto";
 option java_multiple_files = true;
 
 message EsoEntity {
-    option (entity) = { kind: ENTITY };
+    option (entity) = { kind: ENTITY visibility: QUERY };
     string id = 1;
 }
 
-message EsoInternalAggregate {
-    option (entity) = { kind: AGGREGATE visibility: INTERNAL };
+message EsoSecretAggregate {
+    option (entity) = { kind: AGGREGATE visibility: NONE };
     uint64 id = 1;
 }
 
-message EsoInternalPm {
-    option (entity) = { kind: PROCESS_MANAGER visibility: INTERNAL };
+message EsoSubscribablePm {
+    option (entity) = { kind: PROCESS_MANAGER visibility: SUBSCRIBE };
     int32 id = 1;
 }
 
 message EsoPublicProjection {
-    option (entity) = { kind: PROJECTION visibility: PUBLIC };
-    int64 id = 1;
-}
-
-// Declares the deprecated `DEFAULT` visibility to check that such declarations still compile.
-message EsoDefaultVisibilityProjection {
-    option (entity) = { kind: PROJECTION visibility: DEFAULT };
+    option (entity) = { kind: PROJECTION visibility: FULL };
     int64 id = 1;
 }

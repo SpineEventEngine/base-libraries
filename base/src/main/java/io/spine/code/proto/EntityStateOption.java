@@ -22,7 +22,7 @@ import io.spine.option.OptionsProto;
 import java.util.Optional;
 
 /**
- * An option for a message representing a state of the entity that defines its kind and visibility.
+ * An option for a message representing a state of the entity that defines its kind.
  *
  * <p>There are four kinds of options, namely, Aggregate, Projection, Process Manager, and Entity.
  */
