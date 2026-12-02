@@ -70,7 +70,7 @@ public fun Descriptor.isEffectivelyInternal(): Boolean =
  * of this type, or `null` if the option does not imply any status.
  */
 @Suppress("DEPRECATION") /* Reason: backward compatibility with `(entity).visibility`,
-   deprecated by the repository owner in favor of `(internal_type)` and `(internal_all)`. */
+   deprecated in favor of `(internal_type)` and `(internal_all)`. */
 private fun Descriptor.internalByDeprecatedVisibility(): Boolean? {
     val entity = EntityStateOption.valueOf(this).getOrNull() ?: return null
     return when (entity.visibility) {

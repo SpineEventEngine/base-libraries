@@ -7,6 +7,7 @@ See [README.md](README.md) for the format and routing rules.
 
 - [copilot-review-request](feedback/copilot-review-request.md) — GraphQL `requestReviews` with `botIds: ["BOT_kgDOCnlnWA"]`; REST endpoint silently no-ops on re-requests.
 - [test-class-name-filter](feedback/test-class-name-filter.md) — Gradle `test` runs only `*Test`/`*Spec` classes; others are skipped silently.
+- [no-decision-attribution-in-code](feedback/no-decision-attribution-in-code.md) — Never say who decided something in code or doc comments; that goes in ADRs, issues, PR descriptions.
 
 ## Project (durable context & rationale)
 
