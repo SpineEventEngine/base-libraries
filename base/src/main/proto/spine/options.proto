@@ -999,7 +999,7 @@ message PatternOption {
     // The regular expression that the field value must match.
     //
     // Please use the Java regex dialect for the syntax baseline:
-    // https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/regex/Pattern.html
+    // https://cr.openjdk.org/~iris/se/17/latestSpec/api/java.base/java/util/regex/Pattern.html
     //
     // Note: in Java, regex patterns are not wrapped in explicit delimiters like in Perl or PHP.
     // Instead, the pattern is provided as a string literal. Therefore, the `/` symbol does not need
