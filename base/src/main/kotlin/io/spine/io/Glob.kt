@@ -19,8 +19,8 @@ import java.nio.file.Path
 import java.nio.file.PathMatcher
 
 /**
- * A [GLOB](https://docs.oracle.com/javase/tutorial/essential/io/fileOps.html#glob) pattern for
- * matching file paths.
+ * A [GLOB](https://cr.openjdk.org/~iris/se/17/latestSpec/api/java.base/java/nio/file/FileSystem.html#getPathMatcher(java.lang.String))
+ * pattern for matching file paths.
  *
  * @see java.nio.file.FileSystem.getPathMatcher
  */
