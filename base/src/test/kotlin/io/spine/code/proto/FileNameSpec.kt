@@ -89,6 +89,7 @@ internal class FileNameSpec {
         commandsFile.isCommands shouldBe true
         commandsFile.isEvents shouldBe false
         commandsFile.isRejections shouldBe false
+        commandsFile.isQueries shouldBe false
     }
 
     @Test
@@ -98,6 +99,7 @@ internal class FileNameSpec {
         eventsFile.isEvents shouldBe true
         eventsFile.isCommands shouldBe false
         eventsFile.isRejections shouldBe false
+        eventsFile.isQueries shouldBe false
     }
 
     @Test
@@ -107,6 +109,17 @@ internal class FileNameSpec {
         rejectionsFile.isRejections shouldBe true
         rejectionsFile.isCommands shouldBe false
         rejectionsFile.isEvents shouldBe false
+        rejectionsFile.isQueries shouldBe false
+    }
+
+    @Test
+    fun `tell queries file kind`() {
+        val queriesFile = FileName.of("spine/examples/board_queries.proto")
+
+        queriesFile.isQueries shouldBe true
+        queriesFile.isCommands shouldBe false
+        queriesFile.isEvents shouldBe false
+        queriesFile.isRejections shouldBe false
     }
 
     @Test

@@ -16,6 +16,7 @@ package io.spine.base
 
 import com.google.protobuf.Any
 import com.google.protobuf.DescriptorProtos.FileDescriptorProto
+import com.google.protobuf.fileDescriptorProto
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
@@ -29,6 +30,7 @@ internal class MessageFileSpec {
         MessageFile.COMMANDS.suffix() shouldBe "commands.proto"
         MessageFile.EVENTS.suffix() shouldBe "events.proto"
         MessageFile.REJECTIONS.suffix() shouldBe "rejections.proto"
+        MessageFile.QUERIES.suffix() shouldBe "queries.proto"
     }
 
     @Nested internal inner class
@@ -48,4 +50,31 @@ internal class MessageFileSpec {
             MessageFile.EVENTS.test(file) shouldBe false
         }
     }
+
+    @Nested internal inner class
+    `test a file of Application Queries` {
+
+        @Test
+        fun `accepting the file named after the suffix`() {
+            MessageFile.QUERIES.test(fileNamed("queries.proto")) shouldBe true
+        }
+
+        @Test
+        fun `accepting the file with a prefix before the suffix`() {
+            MessageFile.QUERIES.test(fileNamed("board_queries.proto")) shouldBe true
+        }
+
+        @Test
+        fun `rejecting the file named in the singular`() {
+            MessageFile.QUERIES.test(fileNamed("query.proto")) shouldBe false
+        }
+
+        @Test
+        fun `rejecting the file of commands`() {
+            MessageFile.QUERIES.test(fileNamed("commands.proto")) shouldBe false
+        }
+    }
 }
+
+private fun fileNamed(fileName: String): FileDescriptorProto =
+    fileDescriptorProto { name = fileName }

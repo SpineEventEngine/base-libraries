@@ -39,7 +39,12 @@ public enum MessageFile implements Predicate<FileDescriptorProto> {
     /**
      * Rejections are declared in a file whose name ends with {@code "rejections.proto"}.
      */
-    REJECTIONS("rejections");
+    REJECTIONS("rejections"),
+
+    /**
+     * Application Queries are declared in a file whose name ends with {@code "queries.proto"}.
+     */
+    QUERIES("queries");
 
     private final String suffix;
 
