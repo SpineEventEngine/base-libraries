@@ -85,6 +85,38 @@ class CharSequenceExtsSpec {
         binaryName.containsAny('_', 'w', 'z') shouldBe false
     }
 
+    @Test
+    fun `give 'an' to a phrase which starts with a vowel letter, whatever its case`() {
+        "event reactor".indefiniteArticle() shouldBe "an"
+        "aggregate".indefiniteArticle() shouldBe "an"
+        "Upcaster".indefiniteArticle() shouldBe "an"
+    }
+
+    @Test
+    fun `give 'a' to a phrase which starts with a consonant letter`() {
+        "process manager".indefiniteArticle() shouldBe "a"
+        "Commander".indefiniteArticle() shouldBe "a"
+    }
+
+    @Test
+    fun `skip the characters before the first letter`() {
+        "`@Assign` method".indefiniteArticle() shouldBe "an"
+        "`@React` method".indefiniteArticle() shouldBe "a"
+    }
+
+    @Test
+    fun `give 'a' to a phrase without letters`() {
+        "".indefiniteArticle() shouldBe "a"
+        "`@` 42".indefiniteArticle() shouldBe "a"
+    }
+
+    @Test
+    fun `prefix a phrase with its indefinite article`() {
+        "process manager".withIndefiniteArticle() shouldBe "a process manager"
+        "event reactor".withIndefiniteArticle() shouldBe "an event reactor"
+        StringBuilder("aggregate").withIndefiniteArticle() shouldBe "an aggregate"
+    }
+
     companion object {
 
         @JvmStatic
