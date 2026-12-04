@@ -144,4 +144,12 @@ public class FileName extends AbstractFileName<FileName> implements UnderscoredN
     public boolean isRejections() {
         return matches(MessageFile.REJECTIONS);
     }
+
+    /**
+     * Returns {@code true} if the name of the file matches the convention
+     * for Application Query files.
+     */
+    public boolean isQueries() {
+        return matches(MessageFile.QUERIES);
+    }
 }
