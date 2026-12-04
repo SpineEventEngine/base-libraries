@@ -117,3 +117,42 @@ private fun CharSequence.doReplace(replacementFn: (s: Separator) -> String): Str
         }
     }
 }
+
+/**
+ * The lowercase vowel letters that make a noun phrase take "an".
+ */
+private const val VOWELS = "aeiou"
+
+/**
+ * Obtains the English indefinite article for this noun phrase.
+ *
+ * The article is "an" if the phrase starts with a vowel letter, and "a" otherwise.
+ * For example, it is "an" for "event reactor", and "a" for "process manager".
+ * Anything before the first letter, such as a backtick or the `@` sign, is skipped,
+ * so the article is "an" for "`@Assign` method" too. The case of the letter does not
+ * matter. A phrase without letters takes "a".
+ *
+ * Like [String.pluralize], this function covers only the simple case of English grammar.
+ * English chooses the article by the first sound, not by the first letter.
+ * So, the article is wrong for a phrase that starts with a vowel sound spelled with
+ * a consonant letter, such as "hour" or "MVP", or with a consonant sound spelled with
+ * a vowel letter, such as "user" or "one". It may also be wrong for a phrase that starts
+ * with a number, such as "42 events", because digits are skipped like any other character
+ * before the first letter. Please write the article for such a phrase by hand.
+ *
+ * The function never throws, so it is safe to use when building an error message.
+ *
+ * @see withIndefiniteArticle
+ */
+public fun CharSequence.indefiniteArticle(): String {
+    val letter = firstOrNull { it.isLetter() }?.lowercaseChar()
+    return if (letter != null && letter in VOWELS) "an" else "a"
+}
+
+/**
+ * Prefixes this noun phrase with its [indefinite article][indefiniteArticle].
+ *
+ * For example, "process manager" becomes "a process manager", and "event reactor"
+ * becomes "an event reactor".
+ */
+public fun CharSequence.withIndefiniteArticle(): String = "${indefiniteArticle()} $this"
