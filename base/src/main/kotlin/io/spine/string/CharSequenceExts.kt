@@ -156,3 +156,37 @@ public fun CharSequence.indefiniteArticle(): String {
  * becomes "an event reactor".
  */
 public fun CharSequence.withIndefiniteArticle(): String = "${indefiniteArticle()} $this"
+
+/**
+ * The positions between two words of a camel-case text.
+ *
+ * The first word starts at the beginning of the text, whatever its first character.
+ * Each next word starts with an upper-case letter that follows a lower-case letter or a digit,
+ * or with the last upper-case letter of an acronym followed by a lower-case letter.
+ */
+private val camelCaseBoundary = Regex(
+    "(?<=[\\p{Ll}\\p{Nd}])(?=\\p{Lu})" +
+            "|(?<=\\p{Lu})(?=\\p{Lu}\\p{Ll})"
+)
+
+/**
+ * Splits this camel-case text into its words, keeping their case.
+ *
+ * For example, `"ProcessManager"` gives `["Process", "Manager"]`, `"lowerCamelCase"`
+ * gives `["lower", "Camel", "Case"]`, and `"HTTPServer"` gives `["HTTP", "Server"]`.
+ * A word may end with digits, so `"Base64Encoder"` gives `["Base64", "Encoder"]`.
+ * Characters other than letters and digits do not separate words, so `"snake_case"`
+ * and `"Process Manager"` give one word each. An empty text gives no words.
+ *
+ * This function helps to name a kind of object after its class in a diagnostic message.
+ * For example, the words of `"ProcessManager"`, lowercased and joined with spaces, give
+ * "process manager", which [withIndefiniteArticle] turns into "a process manager".
+ *
+ * @see Iterable.camelCase
+ */
+public fun CharSequence.camelCaseWords(): List<String> =
+    if (isEmpty()) {
+        emptyList()
+    } else {
+        split(camelCaseBoundary)
+    }
