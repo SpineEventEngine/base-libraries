@@ -160,7 +160,8 @@ public fun CharSequence.withIndefiniteArticle(): String = "${indefiniteArticle()
 /**
  * The positions between two words of a camel-case text.
  *
- * A word starts with an upper-case letter that follows a lower-case letter or a digit,
+ * The first word starts at the beginning of the text, whatever its first character.
+ * Each next word starts with an upper-case letter that follows a lower-case letter or a digit,
  * or with the last upper-case letter of an acronym followed by a lower-case letter.
  */
 private val camelCaseBoundary = Regex(
