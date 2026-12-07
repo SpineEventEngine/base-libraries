@@ -173,12 +173,13 @@ private val camelCaseBoundary = Regex(
  *
  * For example, `"ProcessManager"` gives `["Process", "Manager"]`, `"lowerCamelCase"`
  * gives `["lower", "Camel", "Case"]`, and `"HTTPServer"` gives `["HTTP", "Server"]`.
- * A digit stays in the word it ends, so `"Base64Encoder"` gives `["Base64", "Encoder"]`.
- * An empty text gives no words.
+ * A word may end with digits, so `"Base64Encoder"` gives `["Base64", "Encoder"]`.
+ * Characters other than letters and digits do not separate words, so `"snake_case"`
+ * and `"Process Manager"` give one word each. An empty text gives no words.
  *
- * Together with [withIndefiniteArticle], this function helps to name a kind of object
- * in a diagnostic message after its class. For example, the words of `"ProcessManager"`,
- * lowercased, joined with spaces, and prefixed with the article, make "a process manager".
+ * This function helps to name a kind of object after its class in a diagnostic message.
+ * For example, the words of `"ProcessManager"`, lowercased and joined with spaces, give
+ * "process manager", which [withIndefiniteArticle] turns into "a process manager".
  *
  * @see Iterable.camelCase
  */

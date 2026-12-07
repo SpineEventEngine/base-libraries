@@ -133,6 +133,7 @@ class CharSequenceExtsSpec {
     fun `keep an acronym in one word`() {
         "HTTPServer".camelCaseWords() shouldBe listOf("HTTP", "Server")
         "ReadIOStream".camelCaseWords() shouldBe listOf("Read", "IO", "Stream")
+        "parseURL".camelCaseWords() shouldBe listOf("parse", "URL")
     }
 
     @Test
@@ -144,6 +145,12 @@ class CharSequenceExtsSpec {
     fun `give one word for a text without word boundaries`() {
         "Aggregate".camelCaseWords() shouldBe listOf("Aggregate")
         "lower".camelCaseWords() shouldBe listOf("lower")
+    }
+
+    @Test
+    fun `not separate words at characters other than letters and digits`() {
+        "snake_case".camelCaseWords() shouldBe listOf("snake_case")
+        "Process Manager".camelCaseWords() shouldBe listOf("Process Manager")
     }
 
     @Test
