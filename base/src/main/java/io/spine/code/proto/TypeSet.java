@@ -412,7 +412,7 @@ public final class TypeSet {
             if (known == null) {
                 return name;
             }
-            var sameKind = known.getClass().equals(type.getClass());
+            var sameKind = known.descriptor().getClass().equals(type.descriptor().getClass());
             var knownFile = known.declaringFileName();
             var newFile = type.declaringFileName();
             if (sameKind && knownFile.equals(newFile)) {

@@ -21,6 +21,7 @@ import com.google.protobuf.DescriptorProtos.EnumDescriptorProto
 import com.google.protobuf.DescriptorProtos.EnumValueDescriptorProto
 import com.google.protobuf.DescriptorProtos.FileDescriptorProto
 import com.google.protobuf.DescriptorProtos.FileDescriptorSet
+import com.google.protobuf.Descriptors.Descriptor
 import com.google.protobuf.Descriptors.FileDescriptor
 import com.google.protobuf.Duration
 import io.kotest.assertions.throwables.shouldThrow
@@ -177,12 +178,29 @@ internal class TypeSetTest {
         }
 
         @Test
+        fun `treat a subclass of 'MessageType' as the same kind of type`() {
+            val descriptor = file("given/clash/wrapped.proto", "Twin").messageTypes.single()
+
+            val typeSet = TypeSet.newBuilder()
+                .add(MessageType(descriptor))
+                .add(WrappedMessageType(descriptor))
+                .build()
+
+            typeSet.size() shouldBe 1
+        }
+
+        @Test
         fun `accept a set with types already in this set`() {
             val all = TypeSet.from(fileSet)
 
             all.union(TypeSet.from(fileSet)) shouldBe all
         }
     }
+
+    /**
+     * A wrapper of a message descriptor of its own class, as a library may declare.
+     */
+    private class WrappedMessageType(descriptor: Descriptor) : MessageType(descriptor)
 
     private fun assertNotEmpty(typeSet: TypeSet) {
         typeSet.isEmpty shouldBe false
