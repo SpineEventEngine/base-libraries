@@ -213,6 +213,16 @@ class TypeConverterTest extends UtilityClassTest<TypeConverter> {
             checkConverts(value, SUCCESS);
         }
 
+        @Test
+        @DisplayName("packed with a type URL prefix other than the one of `AnyPacker`")
+        void packedWithOtherPrefix() {
+            var value = EnumValue.newBuilder()
+                    .setName(SUCCESS.name())
+                    .build();
+            var wrapped = Any.pack(value); // Uses the `type.googleapis.com` prefix.
+            assertEquals(SUCCESS, toObject(wrapped, TaskStatus.class));
+        }
+
         private void checkConverts(EnumValue enumValue, Enum<?> expected) {
             var wrapped = AnyPacker.pack(enumValue);
             var mappedJavaObject = TypeConverter.toObject(wrapped, expected.getDeclaringClass());
