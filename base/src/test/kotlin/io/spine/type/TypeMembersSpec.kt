@@ -15,6 +15,7 @@
 package io.spine.type
 
 import com.google.protobuf.StringValue
+import com.google.protobuf.any
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -34,7 +35,7 @@ internal class TypeMembersSpec {
         @Test
         fun `a string without a separator`() {
             shouldThrow<IllegalArgumentException> {
-                TypeName.fromUrl("no-separator-here")
+                TypeName.ofEnclosed(any { typeUrl = "no-separator-here" })
             }
         }
     }

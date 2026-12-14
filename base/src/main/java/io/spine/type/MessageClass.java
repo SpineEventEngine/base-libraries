@@ -69,7 +69,7 @@ public abstract class MessageClass<M extends Message> extends ClassTypeValue<M> 
      */
     @Deprecated
     public TypeUrl typeUrl() {
-        return TypeUrl.parse(AnyPacker.TYPE_URL_PREFIX + '/' + typeName.value());
+        return TypeUrl.parse(AnyPacker.TYPE_URL_PREFIX + AnyPacker.TYPE_URL_SEPARATOR + typeName.value());
     }
 
     /**

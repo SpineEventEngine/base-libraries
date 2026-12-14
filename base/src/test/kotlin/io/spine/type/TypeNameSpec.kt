@@ -14,15 +14,11 @@
 
 package io.spine.type
 
-import com.google.protobuf.Any
-import com.google.protobuf.AnyProto
-import com.google.protobuf.Descriptors.GenericDescriptor
 import com.google.protobuf.StringValue
 import com.google.protobuf.any
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.spine.protobuf.AnyPacker
-import io.spine.test.type.GreetingService
 import io.spine.test.type.Uri
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
@@ -34,39 +30,41 @@ internal class TypeNameSpec {
     private val stringValue = TypeName.of(StringValue.getDescriptor().fullName)
 
     @Nested inner class
-    `obtain the name from a type URL` {
+    `obtain the name of a packed message from its type URL` {
+
+        private fun nameIn(url: String) = TypeName.ofEnclosed(any { typeUrl = url })
 
         @Test
         fun `ignoring its prefix`() {
-            TypeName.fromUrl("type.googleapis.com/google.protobuf.StringValue") shouldBe stringValue
-            TypeName.fromUrl("type.spine.io/google.protobuf.StringValue") shouldBe stringValue
-            TypeName.fromUrl("p/google.protobuf.StringValue") shouldBe stringValue
+            nameIn("type.googleapis.com/google.protobuf.StringValue") shouldBe stringValue
+            nameIn("type.spine.io/google.protobuf.StringValue") shouldBe stringValue
+            nameIn("p/google.protobuf.StringValue") shouldBe stringValue
         }
 
         @Test
         fun `with several slashes`() {
-            TypeName.fromUrl("example.org/types/google.protobuf.StringValue") shouldBe stringValue
+            nameIn("example.org/types/google.protobuf.StringValue") shouldBe stringValue
         }
 
         @Test
         fun `with an empty prefix`() {
-            TypeName.fromUrl("/google.protobuf.StringValue") shouldBe stringValue
+            nameIn("/google.protobuf.StringValue") shouldBe stringValue
         }
 
         @Test
         fun `rejecting a URL without a slash`() {
             shouldThrow<IllegalArgumentException> {
-                TypeName.fromUrl("google.protobuf.StringValue")
+                nameIn("google.protobuf.StringValue")
             }
         }
 
         @Test
         fun `rejecting a URL without a type name`() {
             shouldThrow<IllegalArgumentException> {
-                TypeName.fromUrl("type.googleapis.com/")
+                nameIn("type.googleapis.com/")
             }
             shouldThrow<IllegalArgumentException> {
-                TypeName.fromUrl("type.googleapis.com/ ")
+                nameIn("type.googleapis.com/ ")
             }
         }
     }
@@ -89,18 +87,5 @@ internal class TypeNameSpec {
             TypeName.from(descriptor).value() shouldBe descriptor.fullName
         }
 
-        @Test
-        fun `a service by its descriptor`() {
-            val descriptor = GreetingService.getDescriptor()
-            TypeName.from(descriptor).value() shouldBe descriptor.fullName
-        }
-
-        @Test
-        fun `rejecting descriptors of other kinds`() {
-            val file: GenericDescriptor = AnyProto.getDescriptor()
-            val field: GenericDescriptor = Any.getDescriptor().findFieldByName("type_url")
-            shouldThrow<IllegalArgumentException> { TypeName.from(file) }
-            shouldThrow<IllegalArgumentException> { TypeName.from(field) }
-        }
     }
 }

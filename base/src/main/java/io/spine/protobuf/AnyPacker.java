@@ -31,8 +31,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
  *
  * <h2>Type URLs</h2>
  *
- * <p>When packing, the {@code AnyPacker} writes the type URL
- * <code>{@value #TYPE_URL_PREFIX}/&lt;full.type.Name&gt;</code> for any message.
+ * <p>When packing any message, the {@code AnyPacker} writes the type URL in this form:
+ * <code>{@value #TYPE_URL_PREFIX}/full.type.Name</code>.
  *
  * <p>When unpacking, the {@code AnyPacker} obtains a Java class matching the type name
  * in the type URL of the given instance of {@link Any}. The prefix of the URL is ignored,
@@ -95,6 +95,11 @@ public final class AnyPacker {
      *         digits, and underscores between the dots and slashes of a type URL.
      */
     public static final String TYPE_URL_PREFIX = "p";
+
+    /**
+     * The character separating the prefix of a type URL from the type name.
+     */
+    public static final char TYPE_URL_SEPARATOR = '/';
 
     /**
      * Prevents the utility class instantiation.

@@ -57,7 +57,8 @@ import static java.lang.String.format;
  * @deprecated a type URL identifies a type by the type name alone, so this class adds
  *         nothing to {@link TypeName}. Please use {@link TypeName} instead:
  *         {@link TypeName#ofEnclosed(AnyOrBuilder)} for packed messages,
- *         and {@link TypeName#fromUrl(String)} for type URL strings.
+ *         and {@link TypeName#from(Descriptor)} or {@link TypeName#from(EnumDescriptor)}
+ *         for descriptors.
  */
 @Deprecated
 @Immutable
@@ -65,7 +66,6 @@ public final class TypeUrl implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 0L;
-    private static final String SEPARATOR = "/";
 
     /** The prefix of the type URL. */
     private final String prefix;
@@ -87,7 +87,7 @@ public final class TypeUrl implements Serializable {
 
     @VisibleForTesting
     static String composeTypeUrl(String prefix, String typeName) {
-        var url = prefix + SEPARATOR + typeName;
+        var url = prefix + AnyPacker.TYPE_URL_SEPARATOR + typeName;
         return url;
     }
 
@@ -173,13 +173,13 @@ public final class TypeUrl implements Serializable {
     }
 
     private static void checkTypeUrlFormat(String str) {
-        if (!str.contains(SEPARATOR)) {
+        if (str.indexOf(AnyPacker.TYPE_URL_SEPARATOR) < 0) {
             throw newIllegalArgumentException("Malformed type URL: `%s`.", str);
         }
     }
 
     private static TypeUrl doParse(String typeUrl) {
-        var separatorIndex = typeUrl.lastIndexOf(SEPARATOR);
+        var separatorIndex = typeUrl.lastIndexOf(AnyPacker.TYPE_URL_SEPARATOR);
         if (separatorIndex < 0) {
             throw malformedTypeUrl(typeUrl);
         }
