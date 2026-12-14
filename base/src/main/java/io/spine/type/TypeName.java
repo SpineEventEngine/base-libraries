@@ -18,7 +18,9 @@ import com.google.common.base.Splitter;
 import com.google.errorprone.annotations.Immutable;
 import com.google.protobuf.AnyOrBuilder;
 import com.google.protobuf.Descriptors.Descriptor;
+import com.google.protobuf.Descriptors.EnumDescriptor;
 import com.google.protobuf.Descriptors.GenericDescriptor;
+import com.google.protobuf.Descriptors.ServiceDescriptor;
 import com.google.protobuf.Message;
 import io.spine.protobuf.Messages;
 import io.spine.value.StringTypeValue;
@@ -152,9 +154,18 @@ public final class TypeName extends StringTypeValue {
 
     /**
      * Obtains the type name of a message, an enum, or a service by its descriptor.
+     *
+     * @throws IllegalArgumentException
+     *         if the descriptor is not of a message, an enum, or a service,
+     *         for example, of a file or a field
      */
     public static TypeName from(GenericDescriptor descriptor) {
         checkNotNull(descriptor);
+        checkArgument(descriptor instanceof Descriptor
+                              || descriptor instanceof EnumDescriptor
+                              || descriptor instanceof ServiceDescriptor,
+                      "Only messages, enums, or services have type names. Encountered: `%s`.",
+                      descriptor.getClass().getName());
         return of(descriptor.getFullName());
     }
 
@@ -247,7 +258,8 @@ public final class TypeName extends StringTypeValue {
      */
     boolean belongsTo(String packageName) {
         var typeName = value();
-        var inPackage = typeName.startsWith(packageName)
+        var inPackage = typeName.length() > packageName.length()
+                && typeName.startsWith(packageName)
                 && typeName.charAt(packageName.length()) == PACKAGE_SEPARATOR;
         return inPackage;
     }

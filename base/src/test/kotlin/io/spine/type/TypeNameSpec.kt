@@ -14,6 +14,9 @@
 
 package io.spine.type
 
+import com.google.protobuf.Any
+import com.google.protobuf.AnyProto
+import com.google.protobuf.Descriptors.GenericDescriptor
 import com.google.protobuf.StringValue
 import com.google.protobuf.any
 import io.kotest.assertions.throwables.shouldThrow
@@ -90,6 +93,14 @@ internal class TypeNameSpec {
         fun `a service by its descriptor`() {
             val descriptor = GreetingService.getDescriptor()
             TypeName.from(descriptor).value() shouldBe descriptor.fullName
+        }
+
+        @Test
+        fun `rejecting descriptors of other kinds`() {
+            val file: GenericDescriptor = AnyProto.getDescriptor()
+            val field: GenericDescriptor = Any.getDescriptor().findFieldByName("type_url")
+            shouldThrow<IllegalArgumentException> { TypeName.from(file) }
+            shouldThrow<IllegalArgumentException> { TypeName.from(field) }
         }
     }
 }

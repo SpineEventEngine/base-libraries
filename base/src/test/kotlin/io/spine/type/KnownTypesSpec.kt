@@ -173,6 +173,13 @@ internal class KnownTypesSpec {
     }
 
     @Test
+    fun `return no types for a package named as a known type`() {
+        val typeName = StringValue.getDescriptor().fullName
+
+        knownTypes.allNamesFromPackage(typeName).shouldBeEmpty()
+    }
+
+    @Test
     fun `throw 'UnknownTypeException' for requesting info on an unknown type`() {
         val unexpected = TypeName.of("unexpected.type")
         knownTypes.contains(unexpected) shouldBe false
