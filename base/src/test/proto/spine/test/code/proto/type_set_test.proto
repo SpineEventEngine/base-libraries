@@ -18,7 +18,6 @@ package spine.test.code.proto;
 
 import "spine/options.proto";
 
-option (type_url_prefix) = "type.spine.io";
 option (SPI_all) = true;
 option java_package = "io.spine.test.code.proto";
 option java_multiple_files = true;

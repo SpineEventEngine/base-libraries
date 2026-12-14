@@ -91,12 +91,15 @@ public abstract class Type<T extends GenericDescriptor, P extends Message> {
      * Obtains the {@linkplain TypeName name} of this type.
      */
     public TypeName name() {
-        return url().typeName();
+        return TypeName.from(descriptor);
     }
 
     /**
      * Obtains the {@link TypeUrl} of this type.
+     *
+     * @deprecated please use {@link #name()}.
      */
+    @Deprecated
     public abstract TypeUrl url();
 
     /**

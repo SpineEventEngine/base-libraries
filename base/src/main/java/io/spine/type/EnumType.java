@@ -42,6 +42,7 @@ public final class EnumType extends Type<EnumDescriptor, EnumDescriptorProto> {
         return descriptor().toProto();
     }
 
+    @Deprecated
     @Override
     public TypeUrl url() {
         return TypeUrl.from(descriptor());

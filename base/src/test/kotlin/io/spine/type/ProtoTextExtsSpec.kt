@@ -14,7 +14,9 @@
 
 package io.spine.type
 
+import com.google.protobuf.TextFormat
 import com.google.protobuf.Timestamp
+import com.google.protobuf.Any as AnyProto
 import com.google.protobuf.stringValue
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -25,6 +27,7 @@ import io.spine.base.MapOfAnys
 import io.spine.base.MapOfAnysKt.entry
 import io.spine.base.Time
 import io.spine.base.mapOfAnys
+import io.spine.protobuf.AnyPacker
 import io.spine.protobuf.pack
 import io.spine.string.Indent
 import java.util.*
@@ -71,7 +74,21 @@ internal class ProtoTextExtsSpec {
         fun `'Any' with the packed message data`() {
             debugStr = msg.pack().shortDebugString()
             assertData()
-            debugStr shouldContain "[type.googleapis.com/google.protobuf.Timestamp]"
+            debugStr shouldContain "[${AnyPacker.TYPE_URL_PREFIX}/google.protobuf.Timestamp]"
+        }
+
+        @Test
+        fun `'Any' which parses back from the text`() {
+            val any = msg.pack()
+            val text = any.shortDebugString()
+
+            val parsed = AnyProto.newBuilder()
+            TextFormat.Parser.newBuilder()
+                .setTypeRegistry(KnownTypes.instance().typeRegistry())
+                .build()
+                .merge(text, parsed)
+
+            parsed.build() shouldBe any
         }
     }
 

@@ -16,8 +16,14 @@ package io.spine.code.proto
 
 import com.google.common.testing.EqualsTester
 import com.google.protobuf.Any
+import com.google.protobuf.DescriptorProtos.DescriptorProto
+import com.google.protobuf.DescriptorProtos.EnumDescriptorProto
+import com.google.protobuf.DescriptorProtos.EnumValueDescriptorProto
+import com.google.protobuf.DescriptorProtos.FileDescriptorProto
 import com.google.protobuf.DescriptorProtos.FileDescriptorSet
+import com.google.protobuf.Descriptors.FileDescriptor
 import com.google.protobuf.Duration
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.collections.containOnly
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotBeEmpty
@@ -27,6 +33,7 @@ import io.kotest.matchers.string.shouldContain as shouldContainString
 import io.spine.type.MessageType
 import io.spine.type.TypeName
 import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
 @DisplayName("`TypeSet` should")
@@ -101,6 +108,82 @@ internal class TypeSetTest {
         typeSet.toString() shouldContainString "messageTypes"
     }
 
+    @Nested inner class
+    `for two types with the same name` {
+
+        private val twinName = TypeName.of("given.clash.Twin")
+
+        @Test
+        fun `reject them in a union if their files have different paths`() {
+            val first = TypeSet.from(file("given/clash/first.proto", "Twin"))
+            val second = TypeSet.from(file("given/clash/second.proto", "Twin"))
+
+            val exception = shouldThrow<IllegalStateException> {
+                first.union(second)
+            }
+            exception.message.let {
+                it shouldContainString twinName.value()
+                it shouldContainString "given/clash/first.proto"
+                it shouldContainString "given/clash/second.proto"
+            }
+        }
+
+        @Test
+        fun `reject them in the builder if their files have different paths`() {
+            val first = MessageType(file("given/clash/first.proto", "Twin").messageTypes.single())
+            val second = MessageType(file("given/clash/second.proto", "Twin").messageTypes.single())
+            val builder = TypeSet.newBuilder().add(first)
+
+            shouldThrow<IllegalStateException> {
+                builder.add(second)
+            }
+            shouldThrow<IllegalStateException> {
+                TypeSet.newBuilder().addAll(listOf(first, second))
+            }
+        }
+
+        @Test
+        fun `reject a message and an enum with the same name`() {
+            val messages = TypeSet.from(file("given/clash/first.proto", "Twin"))
+            val enums = TypeSet.from(fileWithEnum("given/clash/second.proto", "Twin"))
+
+            shouldThrow<IllegalStateException> {
+                messages.union(enums)
+            }
+        }
+
+        @Test
+        fun `reject a message and an enum with the same name from one file path`() {
+            val path = "given/clash/versioned.proto"
+            val messages = TypeSet.from(file(path, "Twin"))
+            val enums = TypeSet.from(fileWithEnum(path, "Twin"))
+
+            shouldThrow<IllegalStateException> {
+                messages.union(enums)
+            }
+        }
+
+        @Test
+        fun `treat them as one type if their files have the same path`() {
+            val path = "given/clash/versioned.proto"
+            val older = TypeSet.from(file(path, "Twin"))
+            val newer = TypeSet.from(file(path, "Twin", "AddedLater"))
+
+            val union = older.union(newer)
+
+            union.size() shouldBe 2
+            union.contains(twinName) shouldBe true
+            union.contains(TypeName.of("given.clash.AddedLater")) shouldBe true
+        }
+
+        @Test
+        fun `accept a set with types already in this set`() {
+            val all = TypeSet.from(fileSet)
+
+            all.union(TypeSet.from(fileSet)) shouldBe all
+        }
+    }
+
     private fun assertNotEmpty(typeSet: TypeSet) {
         typeSet.isEmpty shouldBe false
         typeSet.allTypes().shouldNotBeEmpty()
@@ -110,5 +193,29 @@ internal class TypeSetTest {
 
     companion object {
         private val fileSet = FileSet.load()
+
+        private fun file(path: String, vararg messages: String): FileDescriptor {
+            val messageTypes = messages.map { DescriptorProto.newBuilder().setName(it).build() }
+            val proto = fileProto(path)
+                .addAllMessageType(messageTypes)
+                .build()
+            return FileDescriptor.buildFrom(proto, arrayOf())
+        }
+
+        private fun fileWithEnum(path: String, enumName: String): FileDescriptor {
+            val value = EnumValueDescriptorProto.newBuilder()
+                .setName("${enumName.uppercase()}_UNKNOWN")
+                .setNumber(0)
+            val proto = fileProto(path)
+                .addEnumType(EnumDescriptorProto.newBuilder().setName(enumName).addValue(value))
+                .build()
+            return FileDescriptor.buildFrom(proto, arrayOf())
+        }
+
+        private fun fileProto(path: String): FileDescriptorProto.Builder =
+            FileDescriptorProto.newBuilder()
+                .setName(path)
+                .setPackage("given.clash")
+                .setSyntax("proto3")
     }
 }

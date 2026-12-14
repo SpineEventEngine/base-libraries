@@ -72,7 +72,7 @@ class AnyExtensionsSpec {
         }
         val any = msg.pack()
 
-        any.typeUrl shouldBe "type.spine.io/spine.test.protobuf.MessageToPack"
+        any.typeUrl shouldBe "${AnyPacker.TYPE_URL_PREFIX}/spine.test.protobuf.MessageToPack"
         any.unpack<MessageToPack>() shouldBe msg
     }
 }

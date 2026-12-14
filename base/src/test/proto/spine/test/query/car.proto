@@ -18,7 +18,6 @@ package spine.test.query;
 
 import "spine/options.proto";
 
-option (type_url_prefix) = "type.spine.io";
 option java_package = "io.spine.query";
 option java_outer_classname = "CarProto";
 option java_multiple_files = true;
@@ -75,7 +74,6 @@ message Manufacturer {
     // If traded, which stock symbols the company uses.
     repeated TradeStockSymbol stock_symbol = 6;
 }
-
 
 // A vehicle identification number.
 message Vin {

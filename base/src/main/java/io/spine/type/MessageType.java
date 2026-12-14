@@ -109,6 +109,7 @@ public class MessageType extends Type<Descriptor, DescriptorProto> {
         return descriptor().toProto();
     }
 
+    @Deprecated
     @Override
     public final TypeUrl url() {
         return TypeUrl.from(descriptor());

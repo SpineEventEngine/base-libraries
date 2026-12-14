@@ -26,27 +26,6 @@ syntax = "proto3";
 //      option (spine.base.internal) = true;
 //
 
-// Custom Type Prefix Option
-// -------------------------
-// The custom `type_url_prefix` option allows specifying a custom type URL prefix for messages
-// defined in a proto file. This option is declared in this file. Other proto files must import
-// `options.proto` to be able to specify custom type URL prefix.
-//
-// It is recommended that the import statement is provided before the line with the `type_url_prefix`
-// option to make it obvious that custom option is defined in the imported file.
-//
-// For example:
-//
-// syntax = "proto3";
-//
-// package my.package;
-//
-// import "spine/options.proto";
-//
-// option (type_url_prefix) = "type.example.org";
-//
-
-option (type_url_prefix) = "type.spine.io";
 option java_multiple_files = true;
 option java_outer_classname = "OptionsProto";
 option java_package = "io.spine.option";
@@ -655,12 +634,14 @@ extend google.protobuf.MessageOptions {
 
 extend google.protobuf.FileOptions {
 
-    // Specifies a type URL prefix for all types within a file.
+    // Deprecated: this option is ignored.
     //
-    // This type URL will be used when packing messages into `Any`.
-    // See `any.proto` for more details.
+    // The option specified a type URL prefix for all types within a file. A Protobuf type
+    // is identified by its fully qualified name, and the prefix of a type URL is arbitrary:
+    // Protobuf runtimes take the type name from the part of the URL after the last slash.
+    // See `any.proto`.
     //
-    string type_url_prefix = 73941;
+    string type_url_prefix = 73941 [deprecated = true];
 
     // Indicates a file that contains types usage of which is restricted.
     //

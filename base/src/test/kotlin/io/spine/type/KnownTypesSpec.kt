@@ -27,7 +27,6 @@ import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.optional.shouldBePresent
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import io.spine.base.Error
 import io.spine.code.java.ClassName
@@ -60,8 +59,8 @@ internal class KnownTypesSpec {
     private val knownTypes = KnownTypes.instance()
 
     @Test
-    fun `obtain type URLs of known proto types`() {
-        knownTypes.allUrls().isEmpty() shouldBe false
+    fun `obtain names of known proto types`() {
+        knownTypes.allNames() shouldContain TypeName.from(Any.getDescriptor())
     }
 
     @Test
@@ -120,39 +119,39 @@ internal class KnownTypesSpec {
         }
 
         private fun assertContainsClass(msgClass: Class<out Message?>) {
-            val typeUrl = TypeUrl.of(msgClass)
-            val className = knownTypes.classNameOf(typeUrl)
+            val typeName = TypeName.of(msgClass)
 
-            className shouldBe ClassName.of(msgClass)
+            knownTypes.contains(typeName) shouldBe true
+            knownTypes.classNameOf(typeName) shouldBe ClassName.of(msgClass)
         }
 
         @Test
         fun `nested into other proto types`() {
-            val typeUrl = TypeUrl.from(EntityOption.Kind.getDescriptor())
-            val className = knownTypes.classNameOf(typeUrl)
+            val typeName = TypeName.from(EntityOption.Kind.getDescriptor())
+            val className = knownTypes.classNameOf(typeName)
 
             className shouldBe ClassName.of(EntityOption.Kind::class.java)
         }
     }
 
     @Test
-    fun `find type URL by type name`() {
-        val typeUrlExpected = TypeUrl.from(StringValue.getDescriptor())
-        val typeUrlActual = knownTypes.find(typeUrlExpected.typeName())
-            .map { obj: Type<*, *> -> obj.url() }
+    fun `find type by type name`() {
+        val expected = TypeName.from(StringValue.getDescriptor())
+        val found = knownTypes.find(expected)
+            .map { it.name() }
 
-        typeUrlActual shouldBePresent {
-            it shouldBe typeUrlExpected
+        found shouldBePresent {
+            it shouldBe expected
         }
     }
 
     @Test
     fun `obtain all types under a given package`() {
-        val taskId = TypeUrl.from(KnownTaskId.getDescriptor())
-        val taskName = TypeUrl.from(KnownTaskName.getDescriptor())
-        val task = TypeUrl.from(KnownTask.getDescriptor())
+        val taskId = TypeName.from(KnownTaskId.getDescriptor())
+        val taskName = TypeName.from(KnownTaskName.getDescriptor())
+        val task = TypeName.from(KnownTask.getDescriptor())
         val packageName = "spine.test.types"
-        val packageTypes = knownTypes.allFromPackage(packageName)
+        val packageTypes = knownTypes.allNamesFromPackage(packageName)
 
         packageTypes shouldContainAll listOf(taskId, taskName, task)
     }
@@ -160,41 +159,55 @@ internal class KnownTypesSpec {
     @Test
     fun `return empty set of types for unknown package`() {
         val packageName = "com.foo.invalid.package"
-        val emptyTypesCollection: Set<*> = knownTypes.allFromPackage(packageName)
+        val types = knownTypes.allNamesFromPackage(packageName)
 
-        emptyTypesCollection shouldNotBe null
-        emptyTypesCollection.shouldBeEmpty()
+        types.shouldBeEmpty()
     }
 
     @Test
     fun `do not return types by package prefix`() {
         val prefix = "spine.test.ty" // "spine.test.types" is a valid package
-        val packageTypes: Collection<TypeUrl> = knownTypes.allFromPackage(prefix)
+        val packageTypes = knownTypes.allNamesFromPackage(prefix)
 
         packageTypes.shouldBeEmpty()
     }
 
     @Test
     fun `throw 'UnknownTypeException' for requesting info on an unknown type`() {
-        val unexpectedUrl = TypeUrl.parse("prefix/unexpected.type")
-        assertUnknownType { knownTypes.classNameOf(unexpectedUrl) }
+        val unexpected = TypeName.of("unexpected.type")
+        knownTypes.contains(unexpected) shouldBe false
+        assertUnknownType { knownTypes.classNameOf(unexpected) }
     }
 
     @Test
-    fun `print known type URLs in alphabetical order`() {
+    @Suppress("DEPRECATION") // Tests the deprecated API while it is in use.
+    fun `look up by a type URL with any prefix`() {
+        val name = StringValue.getDescriptor().fullName
+        val googleUrl = TypeUrl.parse("type.googleapis.com/$name")
+        val oldSpineUrl = TypeUrl.parse("type.spine.io/$name")
+
+        knownTypes.contains(googleUrl) shouldBe true
+        knownTypes.contains(oldSpineUrl) shouldBe true
+        knownTypes.classNameOf(googleUrl) shouldBe ClassName.of(StringValue::class.java)
+        knownTypes.allUrls() shouldContain oldSpineUrl
+        knownTypes.allFromPackage("google.protobuf") shouldContain googleUrl
+    }
+
+    @Test
+    fun `print known type names in alphabetical order`() {
         val output = knownTypes.printAllTypes()
 
-        val anyUrl = TypeUrl.from(Any.getDescriptor()).value()
-        val timestampUrl = TypeUrl.from(Timestamp.getDescriptor()).value()
-        val durationUrl = TypeUrl.from(Duration.getDescriptor()).value()
+        val anyName = Any.getDescriptor().fullName
+        val timestampName = Timestamp.getDescriptor().fullName
+        val durationName = Duration.getDescriptor().fullName
 
-        output shouldContain anyUrl
-        output shouldContain timestampUrl
-        output shouldContain durationUrl
+        output shouldContain anyName
+        output shouldContain timestampName
+        output shouldContain durationName
 
-        val anyIndex = output.indexOf(anyUrl)
-        val durationIndex = output.indexOf(durationUrl)
-        val timestampIndex = output.indexOf(timestampUrl)
+        val anyIndex = output.indexOf(anyName)
+        val durationIndex = output.indexOf(durationName)
+        val timestampIndex = output.indexOf(timestampName)
 
         anyIndex shouldBeLessThan timestampIndex
         durationIndex shouldBeLessThan timestampIndex

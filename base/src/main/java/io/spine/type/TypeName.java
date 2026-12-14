@@ -16,9 +16,11 @@ package io.spine.type;
 
 import com.google.common.base.Splitter;
 import com.google.errorprone.annotations.Immutable;
+import com.google.protobuf.AnyOrBuilder;
 import com.google.protobuf.Descriptors.Descriptor;
 import com.google.protobuf.Descriptors.GenericDescriptor;
 import com.google.protobuf.Message;
+import io.spine.protobuf.Messages;
 import io.spine.value.StringTypeValue;
 
 import java.io.Serial;
@@ -29,6 +31,10 @@ import static com.google.common.base.Preconditions.checkState;
 
 /**
  * A fully qualified Protobuf type name.
+ *
+ * <p>The name identifies a Protobuf type, as in Protobuf itself.
+ * A {@linkplain #fromUrl(String) type URL} adds nothing to it: the prefix of the URL is
+ * arbitrary, and Protobuf runtimes take the type name from the part after the last slash.
  */
 @Immutable
 public final class TypeName extends StringTypeValue {
@@ -51,6 +57,11 @@ public final class TypeName extends StringTypeValue {
      */
     public static final char NESTED_TYPE_SEPARATOR = '.';
 
+    /**
+     * The character separating the prefix of a type URL from the type name.
+     */
+    private static final char TYPE_URL_SEPARATOR = '/';
+
     private TypeName(String value) {
         super(value);
     }
@@ -70,10 +81,48 @@ public final class TypeName extends StringTypeValue {
 
     /**
      * Obtains a type name from the given type URL.
+     *
+     * @deprecated please use {@link #fromUrl(String)} for type URL strings,
+     *         or {@link #ofEnclosed(AnyOrBuilder)} for a packed {@code Any}.
      */
+    @Deprecated
     public static TypeName from(TypeUrl typeUrl) {
         checkNotNull(typeUrl);
         return typeUrl.typeName();
+    }
+
+    /**
+     * Obtains the type name from the given type URL.
+     *
+     * <p>The type name is the part of the URL after the last slash.
+     * The prefix before the slash is ignored, whatever it is.
+     *
+     * @param typeUrl
+     *         the type URL, for example, {@code "type.googleapis.com/google.protobuf.Empty"}
+     * @throws IllegalArgumentException
+     *         if the URL contains no slash, or if the part after the last slash
+     *         is empty or blank
+     * @see com.google.protobuf.Any#getTypeUrl()
+     */
+    public static TypeName fromUrl(String typeUrl) {
+        checkNotNull(typeUrl);
+        var separatorIndex = typeUrl.lastIndexOf(TYPE_URL_SEPARATOR);
+        var name = separatorIndex < 0 ? "" : typeUrl.substring(separatorIndex + 1);
+        checkArgument(!name.isBlank(),
+                      "Invalid Protobuf type URL encountered: `%s`.", typeUrl);
+        return create(name);
+    }
+
+    /**
+     * Obtains the name of the type of the message packed into the given {@code Any}.
+     *
+     * @throws IllegalArgumentException
+     *         if the type URL of the given {@code Any} is invalid
+     * @see #fromUrl(String)
+     */
+    public static TypeName ofEnclosed(AnyOrBuilder any) {
+        checkNotNull(any);
+        return fromUrl(any.getTypeUrl());
     }
 
     /**
@@ -81,7 +130,7 @@ public final class TypeName extends StringTypeValue {
      */
     public static TypeName of(Message message) {
         checkNotNull(message);
-        return from(TypeUrl.of(message));
+        return from(message.getDescriptorForType());
     }
 
     /**
@@ -89,13 +138,22 @@ public final class TypeName extends StringTypeValue {
      */
     public static TypeName of(Class<? extends Message> cls) {
         checkNotNull(cls);
-        return from(TypeUrl.of(cls));
+        var descriptor = Messages.getDefaultInstance(cls).getDescriptorForType();
+        return from(descriptor);
     }
 
     /**
      * Obtains type name for the message type by its descriptor.
      */
     public static TypeName from(Descriptor descriptor) {
+        checkNotNull(descriptor);
+        return of(descriptor.getFullName());
+    }
+
+    /**
+     * Obtains the type name of a message, an enum, or a service by its descriptor.
+     */
+    public static TypeName from(GenericDescriptor descriptor) {
         checkNotNull(descriptor);
         return of(descriptor.getFullName());
     }
@@ -112,7 +170,11 @@ public final class TypeName extends StringTypeValue {
 
     /**
      * Creates URL instance corresponding to this type name.
+     *
+     * @deprecated a type URL adds nothing to the type name;
+     *         please use this {@code TypeName} to identify the type.
      */
+    @Deprecated
     public TypeUrl toUrl() {
         return type().url();
     }

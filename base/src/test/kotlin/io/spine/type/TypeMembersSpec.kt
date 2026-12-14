@@ -34,7 +34,7 @@ internal class TypeMembersSpec {
         @Test
         fun `a string without a separator`() {
             shouldThrow<IllegalArgumentException> {
-                TypeUrl.parse("no-separator-here")
+                TypeName.fromUrl("no-separator-here")
             }
         }
     }

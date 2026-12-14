@@ -31,9 +31,6 @@ import io.spine.base.Identifier.newUuid
 import io.spine.base.Time
 import io.spine.test.protobuf.MessageToPack
 import io.spine.test.protobuf.messageToPack
-import io.spine.test.type.TypeWithoutPrefix
-import io.spine.test.type.typeWithoutPrefix
-import io.spine.type.TypeUrl
 import io.spine.type.UnexpectedTypeException
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Nested
@@ -44,7 +41,7 @@ import com.google.protobuf.Any as AnyProto
 internal class AnyPackerSpec {
 
     /**
-     * A message of the type that declares the `type.spine.io` type URL prefix.
+     * A message of a type declared in this library.
      */
     private val message = messageToPack {
         value = stringValue { value = newUuid() }
@@ -75,14 +72,32 @@ internal class AnyPackerSpec {
     }
 
     @Test
+    fun `pack with the same prefix for any type`() {
+        val name = message.descriptorForType.fullName
+        AnyPacker.pack(message).typeUrl shouldBe "${AnyPacker.TYPE_URL_PREFIX}/$name"
+
+        val timestamp = Time.currentTime()
+        AnyPacker.pack(timestamp).typeUrl shouldBe
+                "${AnyPacker.TYPE_URL_PREFIX}/${timestamp.descriptorForType.fullName}"
+    }
+
+    @Test
     fun `unpack disregarding the prefix of the type URL`() {
         // Protobuf packs with the `type.googleapis.com` prefix,
-        // which differs from the one declared for the type.
+        // which differs from the one used by `AnyPacker`.
         val typeUrl = AnyProto.pack(message).typeUrl
-        typeUrl shouldNotBe TypeUrl.of(message).value()
+        typeUrl shouldNotBe AnyPacker.pack(message).typeUrl
 
         AnyPacker.unpack(AnyProto.pack(message), messageClass) shouldBe message
         AnyPacker.unpack(AnyProto.pack(message)) shouldBe message
+    }
+
+    @Test
+    fun `unpack a message packed with a prefix used earlier`() {
+        val any = AnyProto.pack(message, "type.spine.io")
+
+        AnyPacker.unpack(any, messageClass) shouldBe message
+        AnyPacker.unpack(any) shouldBe message
     }
 
     @Test
@@ -93,12 +108,12 @@ internal class AnyPackerSpec {
     }
 
     @Test
-    fun `unpack a message of a type declared without a type URL prefix`() {
-        val noPrefixMessage = typeWithoutPrefix { value = newUuid() }
-        val any = AnyPacker.pack(noPrefixMessage)
+    fun `unpack a message packed with an empty prefix`() {
+        val any = AnyProto.pack(message, "")
         any.typeUrl shouldStartWith "/"
 
-        AnyPacker.unpack(any, TypeWithoutPrefix::class.java) shouldBe noPrefixMessage
+        AnyPacker.unpack(any, messageClass) shouldBe message
+        AnyPacker.unpack(any) shouldBe message
     }
 
     @Nested inner class
@@ -168,7 +183,7 @@ internal class AnyPackerSpec {
         @Test
         fun `the packed bytes cannot be parsed`() {
             val malformed = any {
-                typeUrl = TypeUrl.of(Empty::class.java).value()
+                typeUrl = "${AnyPacker.TYPE_URL_PREFIX}/${Empty.getDescriptor().fullName}"
                 value = ByteString.copyFromUtf8("malformed bytes")
             }
             // The type matches. So, the failure must come from parsing the bytes.

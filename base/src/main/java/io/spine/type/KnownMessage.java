@@ -25,7 +25,17 @@ import io.spine.annotation.GeneratedMixin;
 @GeneratedMixin
 public interface KnownMessage extends SerializableMessage {
 
-    /** Obtains the type URL of this message. */
+    /** Obtains the name of the type of this message. */
+    default TypeName typeName() {
+        return TypeName.of(this);
+    }
+
+    /**
+     * Obtains the type URL of this message.
+     *
+     * @deprecated please use {@link #typeName()}.
+     */
+    @Deprecated
     default TypeUrl typeUrl() {
         return TypeUrl.of(this);
     }
