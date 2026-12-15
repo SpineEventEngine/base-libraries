@@ -442,24 +442,52 @@ public final class Identifier<I> {
     }
 
     /**
-     * Converts the passed ID value into the string representation.
+     * Converts the passed ID into a short string meant for display.
+     *
+     * <p>Use the result in texts that people read, such as log entries and error messages.
+     *
+     * <p>The result depends on the kind of the ID:
+     * <ul>
+     *   <li>For {@code String}, {@code Long}, and {@code Integer} — the result of
+     *       {@link Object#toString()}.
+     *   <li>For a Protobuf enum — the {@linkplain Enum#name() name} of the constant.
+     *   <li>For a {@link Message} — the output of the stringifier registered for the class of
+     *       the message in the {@link StringifierRegistry}. If there is no such stringifier,
+     *       the result depends on how many fields of the message are set:
+     *       <ul>
+     *         <li>One field — the value of the field without its name. If the value is
+     *             a message, it is converted by these same rules.
+     *         <li>Several fields — the names and the values of the fields in one line,
+     *             for example, {@code name="abc" number=1}.
+     *         <li>No fields — {@code "EMPTY"}.
+     *       </ul>
+     *   <li>For {@link Any} — the result for the packed message.
+     *   <li>For {@code null} — the {@link #NULL_ID}.
+     * </ul>
+     *
+     * <p>If the conversion gives an empty string, the result is {@code "EMPTY"}.
+     *
+     * <p><strong>The result is not unique.</strong> Different IDs may give the same string,
+     * even if they are of the same type. For example, if an ID type has the {@code domain} and
+     * {@code value} fields in a {@code oneof}, an ID with the domain {@code example.org} and
+     * an ID with the value {@code example.org} both give {@code "example.org"}.
+     *
+     * <p>Do not use the result as a key or a stored value, and do not compare IDs by it.
+     * Use {@link io.spine.string.Stringifiers#toString(Object) Stringifiers.toString()} instead.
+     * By default, it converts a message to compact JSON, which tells such IDs apart.
+     * If a custom stringifier is registered for the ID type, make sure that its output is
+     * unique too.
      *
      * @param id
      *         the value to convert
      * @param <I>
      *         the type of the ID
-     * @return <ul>
-     *         <li>for classes implementing {@link Message} — a JSON form;
-     *           <li>for {@code String}, {@code Long}, {@code Integer} —
-     *               the result of {@link Object#toString()};
-     *           <li>for a Protobuf enum — the {@linkplain Enum#name() name} of the constant;
-     *           <li>for {@code null} ID — the {@link #NULL_ID};
-     *           <li>if the result is empty or a blank string — the {@link #EMPTY_ID}.
-     *         </ul>
+     * @return the string to display, never empty
      * @throws IllegalArgumentException
-     *         if the passed type isn't one of the above or
-     *         the passed {@link Message} instance has no fields
-     * @see StringifierRegistry
+     *         if the type of the ID is not <a href="#supported">supported</a>, or
+     *         if the passed {@link Any} does not specify the type of the packed message
+     * @throws io.spine.type.UnknownTypeException
+     *         if there is no Java class for the message packed into the passed {@link Any}
      */
     public static <I> String toString(@Nullable I id) {
         if (id == null) {
