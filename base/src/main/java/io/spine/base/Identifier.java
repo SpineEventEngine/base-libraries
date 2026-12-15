@@ -475,8 +475,8 @@ public final class Identifier<I> {
      * <p>Do not use the result as a key or a stored value, and do not compare IDs by it.
      * Use {@link io.spine.string.Stringifiers#toString(Object) Stringifiers.toString()} instead.
      * By default, it converts a message to compact JSON, which tells such IDs apart.
-     * If a custom stringifier is registered for the ID type, make sure that its output is
-     * unique too.
+     * If a custom stringifier is registered for the ID type, make sure that it also gives
+     * different strings for different IDs.
      *
      * @param id
      *         the value to convert
