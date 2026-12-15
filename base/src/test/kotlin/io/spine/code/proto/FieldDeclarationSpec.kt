@@ -19,7 +19,11 @@ import com.google.common.testing.NullPointerTester
 import com.google.protobuf.Any
 import com.google.protobuf.ByteString
 import com.google.protobuf.BytesValue
+import com.google.protobuf.DescriptorProtos.DescriptorProto
+import com.google.protobuf.DescriptorProtos.FieldDescriptorProto
+import com.google.protobuf.DescriptorProtos.FileDescriptorProto
 import com.google.protobuf.Descriptors.FieldDescriptor
+import com.google.protobuf.Descriptors.FileDescriptor
 import com.google.protobuf.Empty
 import com.google.protobuf.Int32Value
 import com.google.protobuf.Int64Value
@@ -76,6 +80,17 @@ internal class FieldDeclarationSpec {
                 FieldDeclaration(bytes, MessageType(any))
             )
             .testEquals()
+    }
+
+    @Test
+    fun `tell that the message type of a field is not known`() {
+        val declaration = FieldDeclaration(fieldOfUnknownType())
+
+        val exception = assertIllegalState {
+            declaration.isDefault(Empty.getDefaultInstance())
+        }
+
+        exception.message shouldContain "given.unknown.Unlisted"
     }
 
     @Nested internal inner class
@@ -307,4 +322,29 @@ internal class FieldDeclarationSpec {
 
     private fun field(name: String): FieldDescriptor =
         FieldContainer.getDescriptor().findFieldByName(name)
+
+    /**
+     * Creates a field of a message type declared in a file built at runtime,
+     * so that the type is not among the known types.
+     */
+    private fun fieldOfUnknownType(): FieldDescriptor {
+        val unlisted = DescriptorProto.newBuilder().setName("Unlisted")
+        val field = FieldDescriptorProto.newBuilder()
+            .setName("unlisted")
+            .setNumber(1)
+            .setType(FieldDescriptorProto.Type.TYPE_MESSAGE)
+            .setLabel(FieldDescriptorProto.Label.LABEL_OPTIONAL)
+            .setTypeName(".given.unknown.Unlisted")
+        val holder = DescriptorProto.newBuilder().setName("Holder").addField(field)
+        val file = FileDescriptorProto.newBuilder()
+            .setName("given/unknown/holder.proto")
+            .setPackage("given.unknown")
+            .setSyntax("proto3")
+            .addMessageType(unlisted)
+            .addMessageType(holder)
+            .build()
+        return FileDescriptor.buildFrom(file, arrayOf())
+            .findMessageTypeByName("Holder")
+            .findFieldByName("unlisted")
+    }
 }

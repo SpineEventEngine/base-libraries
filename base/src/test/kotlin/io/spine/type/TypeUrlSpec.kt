@@ -33,11 +33,11 @@ import io.kotest.matchers.string.shouldBeEmpty
 import io.kotest.matchers.string.shouldContain
 import io.spine.base.Identifier
 import io.spine.option.EntityOption
+import io.spine.protobuf.AnyPacker
 import io.spine.protobuf.TypeConverter
 import io.spine.protobuf.field
 import io.spine.test.type.GreetingService
 import io.spine.test.type.Transmission
-import io.spine.test.type.TypeWithoutPrefix
 import io.spine.test.type.Uri
 import io.spine.testing.Assertions.assertIllegalArgument
 import io.spine.testing.Assertions.assertNpe
@@ -47,6 +47,7 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 
+@Suppress("DEPRECATION") // Tests the deprecated `TypeUrl` while it is in use.
 @DisplayName("`TypeUrl` should")
 internal class TypeUrlSpec {
 
@@ -58,7 +59,7 @@ internal class TypeUrlSpec {
 
     /** The value of the Type URL.  */
     private val typeUrlValue: String =
-        TypeUrl.composeTypeUrl(TypeUrl.Prefix.GOOGLE_APIS.value(), typeName)
+        TypeUrl.composeTypeUrl(AnyPacker.TYPE_URL_PREFIX, typeName)
 
     private val stringValueTypeUrl: TypeUrl = TypeUrl.from(descriptor)
 
@@ -106,7 +107,7 @@ internal class TypeUrlSpec {
         fun `a descriptor of Spine type`() {
             val descriptor = EntityOption.getDescriptor()
             val expectedUrl = TypeUrl.composeTypeUrl(
-                TypeUrl.Prefix.SPINE.value(),
+                AnyPacker.TYPE_URL_PREFIX,
                 descriptor.fullName
             )
 
@@ -116,19 +117,9 @@ internal class TypeUrlSpec {
         }
 
         @Test
-        fun `enum descriptor of Protobuf type`() {
-            assertCreatedTypeUrl(
-                TypeUrl.Prefix.GOOGLE_APIS.value(),
-                Field.Kind.getDescriptor()
-            )
-        }
-
-        @Test
-        fun `enum descriptor of Spine type`() {
-            assertCreatedTypeUrl(
-                TypeUrl.Prefix.SPINE.value(),
-                EntityOption.Kind.getDescriptor()
-            )
+        fun `enum descriptors, with the same prefix for all of them`() {
+            assertCreatedTypeUrl(Field.Kind.getDescriptor())
+            assertCreatedTypeUrl(EntityOption.Kind.getDescriptor())
         }
 
         @Test
@@ -149,54 +140,21 @@ internal class TypeUrlSpec {
          */
         private fun assertTypeUrl(typeUrl: TypeUrl) {
             typeUrl.value() shouldBe typeUrlValue
-            typeUrl.prefix() shouldBe TypeUrl.Prefix.GOOGLE_APIS.value()
+            typeUrl.prefix() shouldBe AnyPacker.TYPE_URL_PREFIX
             typeUrl.typeName().value() shouldBe typeName
             TypeName.from(typeUrl).simpleName() shouldBe StringValue::class.java.simpleName
         }
 
-        private fun assertCreatedTypeUrl(
-            expectedPrefix: String,
-            descriptor: EnumDescriptor
-        ) {
-            val expected = TypeUrl.composeTypeUrl(expectedPrefix, descriptor.fullName)
+        private fun assertCreatedTypeUrl(descriptor: EnumDescriptor) {
+            val expected = TypeUrl.composeTypeUrl(AnyPacker.TYPE_URL_PREFIX, descriptor.fullName)
             val typeUrl = TypeUrl.from(descriptor)
             typeUrl.value() shouldBe expected
         }
     }
 
-    /**
-     * This class tests cases when a type URL is defined without a prefix.
-     *
-     * At the time of writing, Protobuf does not specify how a type URL prefix is supposed to
-     * be used. The only place it is used when [ packing a message][Any.pack] into `Any`.
-     *
-     * Even though Spine provides convenience features (i.e. in the form of custom Protobuf
-     * file option `(type_url_prefix)` for working with type URLs, the framework does not
-     * provide features for exposing type information via a site.
-     *
-     * Therefore, it is unreasonable to require using type URL prefixes until such a support
-     * is provided by Protobuf, or by the Spine framework.
-     */
-    @Nested internal inner class
-    `allow empty prefix when` {
-
-        private lateinit var noPrefixType: TypeUrl
-
-        @Test
-        fun `parsing type name`() {
-            noPrefixType = TypeUrl.parse("/package.Type")
-            assertEmptyPrefix()
-        }
-
-        @Test
-        fun `created for a type declared in a file with empty '(type_url_prefix)'`() {
-            noPrefixType = TypeUrl.from(TypeWithoutPrefix.getDescriptor())
-            assertEmptyPrefix()
-        }
-
-        private fun assertEmptyPrefix() {
-            noPrefixType.prefix().shouldBeEmpty()
-        }
+    @Test
+    fun `allow an empty prefix when parsing`() {
+        TypeUrl.parse("/package.Type").prefix().shouldBeEmpty()
     }
 
     @Nested internal inner class
@@ -236,7 +194,7 @@ internal class TypeUrlSpec {
 
     @Test
     fun `obtain prefix`() {
-        stringValueTypeUrl.prefix() shouldBe TypeUrl.Prefix.GOOGLE_APIS.value()
+        stringValueTypeUrl.prefix() shouldBe AnyPacker.TYPE_URL_PREFIX
     }
 
     @Test
@@ -299,6 +257,20 @@ internal class TypeUrlSpec {
             )
             .addEqualityGroup(TypeUrl.of(Timestamp::class.java))
             .addEqualityGroup(TypeUrl.of(UInt32Value::class.java))
+            .testEquals()
+    }
+
+    @Test
+    fun `ignore the prefix in equality`() {
+        val name = StringValue.getDescriptor().fullName
+        EqualsTester()
+            .addEqualityGroup(
+                TypeUrl.of(StringValue::class.java),
+                TypeUrl.parse("type.googleapis.com/$name"),
+                TypeUrl.parse("type.spine.io/$name"),
+                TypeUrl.parse("/$name")
+            )
+            .addEqualityGroup(TypeUrl.of(Timestamp::class.java))
             .testEquals()
     }
 

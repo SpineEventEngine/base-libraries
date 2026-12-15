@@ -163,14 +163,13 @@ public final class FieldDeclaration {
         var typeName = TypeName.from(field.getMessageType());
         var knownTypes = KnownTypes.instance();
         try {
-            var fieldType = typeName.toUrl();
-            var className = knownTypes.classNameOf(fieldType);
+            var className = knownTypes.classNameOf(typeName);
             return className.value();
         } catch (UnknownTypeException e) {
-            var allTypeUrls = knownTypes.printAllTypes();
+            var allTypes = knownTypes.printAllTypes();
             throw newIllegalStateException(
                     e,
-                    "Cannot find a type %s in the list of known types:%n%s", typeName, allTypeUrls
+                    "Cannot find a type %s in the list of known types:%n%s", typeName, allTypes
             );
         }
     }

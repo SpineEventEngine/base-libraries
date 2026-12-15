@@ -17,7 +17,7 @@ package io.spine.protobuf;
 import com.google.protobuf.Any;
 import com.google.protobuf.InvalidProtocolBufferException;
 import com.google.protobuf.Message;
-import io.spine.type.TypeUrl;
+import io.spine.type.TypeName;
 import io.spine.type.UnexpectedTypeException;
 import org.jspecify.annotations.Nullable;
 
@@ -29,11 +29,19 @@ import static com.google.common.base.Preconditions.checkNotNull;
 /**
  * Utilities for packing messages into {@link Any} and unpacking them.
  *
- * <p>When packing, the {@code AnyPacker} takes care of obtaining the correct type URL prefix
- * for the passed messages.
+ * <h2>Type URLs</h2>
  *
- * <p>When unpacking, the {@code AnyPacker} obtains a Java class matching the type URL
- * from the given instance of {@link Any}.
+ * <p>When packing any message, the {@code AnyPacker} writes the type URL in this form:
+ * <code>{@value #TYPE_URL_PREFIX}/full.type.Name</code>.
+ *
+ * <p>When unpacking, the {@code AnyPacker} obtains a Java class matching the type name
+ * in the type URL of the given instance of {@link Any}. The prefix of the URL is ignored,
+ * so instances packed with any prefix, such as {@code type.googleapis.com}, are unpacked
+ * the same way.
+ *
+ * <p>The prefix does not identify a type. Protobuf identifies a type by its fully
+ * qualified name, and the prefix of a type URL is arbitrary: Protobuf runtimes take
+ * the type name from the part of the URL after the last slash.
  *
  * <h2>Memoization of unpacked messages</h2>
  *
@@ -78,6 +86,22 @@ import static com.google.common.base.Preconditions.checkNotNull;
 public final class AnyPacker {
 
     /**
+     * The prefix of the type URLs this class writes when packing messages.
+     *
+     * @implNote The prefix is not empty because the Protobuf text format does not
+     *         accept an empty prefix in the expanded form of {@code Any}, such as
+     *         {@code [p/google.protobuf.Empty] {}}. The prefix consists of letters
+     *         because the text format parser of Protobuf Java accepts only letters,
+     *         digits, and underscores between the dots and slashes of a type URL.
+     */
+    public static final String TYPE_URL_PREFIX = "p";
+
+    /**
+     * The character separating the prefix of a type URL from the type name.
+     */
+    public static final char TYPE_URL_SEPARATOR = '/';
+
+    /**
      * Prevents the utility class instantiation.
      */
     private AnyPacker() {
@@ -96,23 +120,23 @@ public final class AnyPacker {
         if (message instanceof Any any) {
             return any;
         }
-        var typeUrl = TypeUrl.from(message.getDescriptorForType());
-        var typeUrlPrefix = typeUrl.prefix();
-        var result = Any.pack(message, typeUrlPrefix);
+        var result = Any.pack(message, TYPE_URL_PREFIX);
         return result;
     }
 
     /**
-     * Unwraps {@code Any} value into an instance of the type specified by value
-     * returned by {@link Any#getTypeUrl()}.
+     * Unwraps {@code Any} value into an instance of the type named in
+     * the {@linkplain Any#getTypeUrl() type URL}.
+     *
+     * <p>The prefix of the type URL is ignored.
      *
      * @param any instance of {@link Any} that should be unwrapped
      * @return unwrapped message instance
      */
     public static Message unpack(Any any) {
         checkNotNull(any);
-        var typeUrl = TypeUrl.ofEnclosed(any);
-        Class<? extends Message> messageClass = typeUrl.getMessageClass();
+        var typeName = TypeName.ofEnclosed(any);
+        Class<? extends Message> messageClass = typeName.toMessageClass();
         return unpack(any, messageClass);
     }
 

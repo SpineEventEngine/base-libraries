@@ -89,14 +89,21 @@ public abstract class Type<T extends GenericDescriptor, P extends Message> {
 
     /**
      * Obtains the {@linkplain TypeName name} of this type.
+     *
+     * @implNote A {@link ServiceType} gets a {@code TypeName} too, although a service is
+     *         not a type. Its name is kept so that {@link io.spine.code.proto.TypeSet TypeSet}
+     *         can tell that a service, a message, and an enum do not share a name.
      */
     public TypeName name() {
-        return url().typeName();
+        return TypeName.of(descriptor.getFullName());
     }
 
     /**
      * Obtains the {@link TypeUrl} of this type.
+     *
+     * @deprecated please use {@link #name()}.
      */
+    @Deprecated
     public abstract TypeUrl url();
 
     /**

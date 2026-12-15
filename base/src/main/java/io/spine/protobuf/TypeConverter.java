@@ -20,7 +20,7 @@ import com.google.protobuf.ByteString;
 import com.google.protobuf.EnumValue;
 import com.google.protobuf.Message;
 import io.spine.annotation.Internal;
-import io.spine.type.TypeUrl;
+import io.spine.type.TypeName;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -65,7 +65,7 @@ import static java.util.Objects.requireNonNull;
 @Internal
 public final class TypeConverter {
 
-    private static final TypeUrl ENUM_VALUE_TYPE_URL = TypeUrl.of(EnumValue.class);
+    private static final TypeName ENUM_VALUE_TYPE = TypeName.from(EnumValue.getDescriptor());
 
     /**
      * Prevents instantiation of this utility class.
@@ -158,13 +158,12 @@ public final class TypeConverter {
         if (!target.isEnum()) {
             return;
         }
-        var typeUrl = message.getTypeUrl();
-        var enumValueTypeUrl = ENUM_VALUE_TYPE_URL.value();
+        var typeName = TypeName.ofEnclosed(message);
         checkArgument(
-                enumValueTypeUrl.equals(typeUrl),
+                ENUM_VALUE_TYPE.equals(typeName),
                 "Currently the conversion of enum types packed as `%s` is not supported. " +
                         "Please make sure the enum value is wrapped with `%s` on the calling site.",
-                typeUrl, enumValueTypeUrl
+                typeName, ENUM_VALUE_TYPE
         );
     }
 }

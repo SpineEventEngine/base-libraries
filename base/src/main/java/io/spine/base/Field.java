@@ -26,7 +26,6 @@ import com.google.protobuf.ProtocolMessageEnum;
 import io.spine.annotation.VisibleForTesting;
 import io.spine.code.proto.ScalarType;
 import io.spine.type.TypeName;
-import io.spine.type.TypeUrl;
 import io.spine.value.ValueHolder;
 import org.jspecify.annotations.Nullable;
 
@@ -273,8 +272,8 @@ public final class Field extends ValueHolder<FieldPath> {
     private static <I> boolean sameMessageType(Class<I> idClass, FieldDescriptor f) {
         @SuppressWarnings("unchecked") /* It is a `Message` type because we
             checked `idType != IdType.MESSAGE` before. */
-        var messageType = TypeUrl.of((Class<? extends Message>) idClass);
-        var fieldType = TypeUrl.from(f.getMessageType());
+        var messageType = TypeName.of((Class<? extends Message>) idClass);
+        var fieldType = TypeName.from(f.getMessageType());
         return fieldType.equals(messageType);
     }
 
@@ -449,10 +448,10 @@ public final class Field extends ValueHolder<FieldPath> {
     private static Class<?> classOf(FieldDescriptor field) {
         var type = field.getType();
         if (type == MESSAGE) {
-            var cls = TypeUrl.from(field.getMessageType()).toJavaClass();
+            var cls = TypeName.from(field.getMessageType()).toJavaClass();
             return cls;
         } else if (type == ENUM) {
-            var cls = TypeUrl.from(field.getEnumType()).toJavaClass();
+            var cls = TypeName.from(field.getEnumType()).toJavaClass();
             return cls;
         } else {
             var result = ScalarType.javaType(field.toProto().getType());

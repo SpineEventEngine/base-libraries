@@ -29,7 +29,7 @@ import static java.lang.String.format;
  * Any.unpackSameTypeAs(Message)}.
  *
  * <p>Another usage scenario is a mismatch between
- * the {@linkplain TypeUrl type URLs} of the instance wrapped by {@code Any} and
+ * the {@linkplain TypeName type names} of the instance wrapped by {@code Any} and
  * the target message.
  */
 public class UnexpectedTypeException extends RuntimeException {
@@ -45,13 +45,26 @@ public class UnexpectedTypeException extends RuntimeException {
     }
 
     /**
-     * Creates an instance of {@code UnexpectedTypeException} with the expected and actual type URLs.
+     * Creates an instance of {@code UnexpectedTypeException} with the expected and
+     * actual type names.
      */
-    public UnexpectedTypeException(TypeUrl expected, TypeUrl actual) {
+    public UnexpectedTypeException(TypeName expected, TypeName actual) {
         super(formatMsg(expected, actual));
     }
 
-    private static String formatMsg(TypeUrl expected, TypeUrl actual) {
+    /**
+     * Creates an instance of {@code UnexpectedTypeException} with the expected and
+     * actual type URLs.
+     *
+     * @deprecated please use {@link #UnexpectedTypeException(TypeName, TypeName)}.
+     */
+    @Deprecated
+    @SuppressWarnings("InlineMeSuggester") // `TypeUrl` is to be removed, not inlined.
+    public UnexpectedTypeException(TypeUrl expected, TypeUrl actual) {
+        this(expected.typeName(), actual.typeName());
+    }
+
+    private static String formatMsg(TypeName expected, TypeName actual) {
         return format("Cannot unpack `Any` instance. Expected type name is `%s`, actual is `%s`.",
                       expected, actual);
     }

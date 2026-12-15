@@ -16,6 +16,7 @@ package io.spine.type;
 
 import com.google.common.collect.ImmutableSet;
 import com.google.protobuf.Message;
+import io.spine.protobuf.AnyPacker;
 import io.spine.value.ClassTypeValue;
 
 import java.io.Serial;
@@ -37,31 +38,45 @@ public abstract class MessageClass<M extends Message> extends ClassTypeValue<M> 
     @Serial
     private static final long serialVersionUID = 0L;
 
-    /** The URL of the type of proto messages represented by this class. */
-    private final TypeUrl typeUrl;
+    /** The name of the type of proto messages represented by this class. */
+    private final TypeName typeName;
 
     protected MessageClass(Class<? extends M> value) {
         super(value);
-        this.typeUrl = TypeUrl.of(value);
+        this.typeName = TypeName.of(value);
     }
 
-    protected MessageClass(Class<? extends M> value, TypeUrl typeUrl) {
+    protected MessageClass(Class<? extends M> value, TypeName typeName) {
         super(value);
-        this.typeUrl = checkNotNull(typeUrl);
+        this.typeName = checkNotNull(typeName);
+    }
+
+    /**
+     * Creates a new instance with the given class and type URL.
+     *
+     * @deprecated please use {@link #MessageClass(Class, TypeName)}.
+     */
+    @Deprecated
+    @SuppressWarnings("InlineMeSuggester") // `TypeUrl` is to be removed, not inlined.
+    protected MessageClass(Class<? extends M> value, TypeUrl typeUrl) {
+        this(value, checkNotNull(typeUrl).typeName());
     }
 
     /**
      * Obtains the type URL of messages of this class.
+     *
+     * @deprecated please use {@link #typeName()}.
      */
+    @Deprecated
     public TypeUrl typeUrl() {
-        return typeUrl;    
+        return TypeUrl.parse(AnyPacker.TYPE_URL_PREFIX + AnyPacker.TYPE_URL_SEPARATOR + typeName.value());
     }
 
     /**
      * Obtains the type name corresponding to this message class.
      */
     public TypeName typeName() {
-        return typeUrl.typeName();
+        return typeName;
     }
 
     /**
@@ -104,11 +119,11 @@ public abstract class MessageClass<M extends Message> extends ClassTypeValue<M> 
             return false;
         }
         var other = (MessageClass<?>) o;
-        return typeUrl.equals(other.typeUrl);
+        return typeName.equals(other.typeName);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(super.hashCode(), typeUrl);
+        return Objects.hash(super.hashCode(), typeName);
     }
 }

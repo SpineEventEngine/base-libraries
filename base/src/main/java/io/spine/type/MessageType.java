@@ -51,7 +51,7 @@ import static io.spine.util.Preconditions2.checkNotEmptyOrBlank;
  */
 @Immutable
 @SuppressWarnings("ClassWithTooManyMethods")
-public class MessageType extends Type<Descriptor, DescriptorProto> {
+public final class MessageType extends Type<Descriptor, DescriptorProto> {
 
     private final ImmutableList<FieldDeclaration> fields;
 
@@ -109,6 +109,7 @@ public class MessageType extends Type<Descriptor, DescriptorProto> {
         return descriptor().toProto();
     }
 
+    @Deprecated
     @Override
     public final TypeUrl url() {
         return TypeUrl.from(descriptor());

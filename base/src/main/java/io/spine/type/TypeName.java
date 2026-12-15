@@ -16,9 +16,13 @@ package io.spine.type;
 
 import com.google.common.base.Splitter;
 import com.google.errorprone.annotations.Immutable;
+import com.google.protobuf.AnyOrBuilder;
 import com.google.protobuf.Descriptors.Descriptor;
+import com.google.protobuf.Descriptors.EnumDescriptor;
 import com.google.protobuf.Descriptors.GenericDescriptor;
 import com.google.protobuf.Message;
+import io.spine.protobuf.AnyPacker;
+import io.spine.protobuf.Messages;
 import io.spine.value.StringTypeValue;
 
 import java.io.Serial;
@@ -29,6 +33,11 @@ import static com.google.common.base.Preconditions.checkState;
 
 /**
  * A fully qualified Protobuf type name.
+ *
+ * <p>The name identifies a Protobuf type, as in Protobuf itself.
+ * The {@linkplain #ofEnclosed(AnyOrBuilder) type URL} of a packed message adds nothing to it:
+ * the prefix of the URL is arbitrary, and Protobuf runtimes take the type name from the part
+ * after the last slash.
  */
 @Immutable
 public final class TypeName extends StringTypeValue {
@@ -70,10 +79,37 @@ public final class TypeName extends StringTypeValue {
 
     /**
      * Obtains a type name from the given type URL.
+     *
+     * @deprecated please use {@link #ofEnclosed(AnyOrBuilder)} for a packed message,
+     *         or {@link #from(Descriptor)} and {@link #from(EnumDescriptor)} for a descriptor.
      */
+    @Deprecated
     public static TypeName from(TypeUrl typeUrl) {
         checkNotNull(typeUrl);
         return typeUrl.typeName();
+    }
+
+    /**
+     * Obtains the name of the type of the message packed into the given {@code Any}.
+     *
+     * <p>The type name is the part of the type URL after the last slash.
+     * The prefix before the slash is ignored, whatever it is. For example, both
+     * {@code type.googleapis.com/google.protobuf.Empty} and {@code p/google.protobuf.Empty}
+     * give the name {@code google.protobuf.Empty}.
+     *
+     * @throws IllegalArgumentException
+     *         if the type URL contains no slash, or if the part after the last slash
+     *         is empty or blank
+     * @see com.google.protobuf.Any#getTypeUrl()
+     */
+    public static TypeName ofEnclosed(AnyOrBuilder any) {
+        checkNotNull(any);
+        var typeUrl = any.getTypeUrl();
+        var separatorIndex = typeUrl.lastIndexOf(AnyPacker.TYPE_URL_SEPARATOR);
+        var name = separatorIndex < 0 ? "" : typeUrl.substring(separatorIndex + 1);
+        checkArgument(!name.isBlank(),
+                      "Invalid Protobuf type URL encountered: `%s`.", typeUrl);
+        return create(name);
     }
 
     /**
@@ -81,7 +117,7 @@ public final class TypeName extends StringTypeValue {
      */
     public static TypeName of(Message message) {
         checkNotNull(message);
-        return from(TypeUrl.of(message));
+        return from(message.getDescriptorForType());
     }
 
     /**
@@ -89,13 +125,22 @@ public final class TypeName extends StringTypeValue {
      */
     public static TypeName of(Class<? extends Message> cls) {
         checkNotNull(cls);
-        return from(TypeUrl.of(cls));
+        var descriptor = Messages.getDefaultInstance(cls).getDescriptorForType();
+        return from(descriptor);
     }
 
     /**
      * Obtains type name for the message type by its descriptor.
      */
     public static TypeName from(Descriptor descriptor) {
+        checkNotNull(descriptor);
+        return of(descriptor.getFullName());
+    }
+
+    /**
+     * Obtains type name for the enum type by its descriptor.
+     */
+    public static TypeName from(EnumDescriptor descriptor) {
         checkNotNull(descriptor);
         return of(descriptor.getFullName());
     }
@@ -112,7 +157,11 @@ public final class TypeName extends StringTypeValue {
 
     /**
      * Creates URL instance corresponding to this type name.
+     *
+     * @deprecated a type URL adds nothing to the type name;
+     *         please use this {@code TypeName} to identify the type.
      */
+    @Deprecated
     public TypeUrl toUrl() {
         return type().url();
     }
@@ -184,10 +233,7 @@ public final class TypeName extends StringTypeValue {
      * Verifies if the type belongs to the passed package.
      */
     boolean belongsTo(String packageName) {
-        var typeName = value();
-        var inPackage = typeName.startsWith(packageName)
-                && typeName.charAt(packageName.length()) == PACKAGE_SEPARATOR;
-        return inPackage;
+        return value().startsWith(packageName + PACKAGE_SEPARATOR);
     }
 
     Type<?, ?> type() {

@@ -28,6 +28,7 @@ import io.spine.type.MessageType;
 import io.spine.type.ServiceType;
 import io.spine.type.Type;
 import io.spine.type.TypeName;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Optional;
@@ -35,13 +36,23 @@ import java.util.Set;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.collect.Maps.newHashMap;
-import static com.google.common.collect.Maps.newHashMapWithExpectedSize;
-import static com.google.common.collect.Maps.uniqueIndex;
+import static io.spine.util.Exceptions.newIllegalStateException;
 import static java.lang.System.lineSeparator;
 import static java.util.stream.Collectors.joining;
 
 /**
  * A set of Protobuf types.
+ *
+ * <p>A type is identified by its fully qualified Protobuf name, as in Protobuf itself.
+ * The set holds at most one type per name. Adding a type whose name is already taken by
+ * a type of another kind (a message, an enum, or a service), or by a type declared in
+ * another {@code .proto} file, is an error: the two types cannot be told apart, neither
+ * by Protobuf runtimes nor by the type URL of an {@code Any}.
+ *
+ * <p>A type of the same kind with the same name coming from a {@code .proto} file with
+ * the same path is considered the same type. It replaces the type already in the set.
+ * This happens when a descriptor set bundles a copy of an imported file, possibly of
+ * another version.
  */
 @Immutable
 public final class TypeSet {
@@ -185,6 +196,14 @@ public final class TypeSet {
 
     /**
      * Creates a new set that is a union of this and the passed one.
+     *
+     * <p>A type of the passed set replaces the type of this set with the same name
+     * if both are of the same kind and are declared in {@code .proto} files with
+     * the same path.
+     *
+     * @throws IllegalStateException
+     *         if the sets hold different types with the same name, that is, types of
+     *         different kinds or declared in files with different paths
      */
     public TypeSet union(TypeSet another) {
         if (another.isEmpty()) {
@@ -193,20 +212,10 @@ public final class TypeSet {
         if (this.isEmpty()) {
             return another;
         }
-        var messages = unite(this.messageTypes, another.messageTypes);
-        var enums = unite(this.enumTypes, another.enumTypes);
-        var services = unite(this.serviceTypes, another.serviceTypes);
-        var result = new TypeSet(messages, enums, services);
+        var result = new Builder(this)
+                .addAll(another)
+                .build();
         return result;
-    }
-
-    private static <T extends Type<?, ?>> ImmutableMap<TypeName, T>
-    unite(Map<TypeName, T> left, Map<TypeName, T> right) {
-        // Use `HashMap` instead of `ImmutableMap.Builder` to deal with duplicates.
-        Map<TypeName, T> union = newHashMapWithExpectedSize(left.size() + right.size());
-        union.putAll(left);
-        union.putAll(right);
-        return ImmutableMap.copyOf(union);
     }
 
     /**
@@ -309,33 +318,126 @@ public final class TypeSet {
         private Builder() {
         }
 
+        /**
+         * Creates a builder holding the types of the given set.
+         */
+        private Builder(TypeSet types) {
+            messageTypes.putAll(types.messageTypes);
+            enumTypes.putAll(types.enumTypes);
+            serviceTypes.putAll(types.serviceTypes);
+        }
+
+        /**
+         * Adds the given message type.
+         *
+         * @throws IllegalStateException
+         *         if the builder already has a different type with the same name
+         * @see TypeSet the rules for types with the same name
+         */
         @CanIgnoreReturnValue
         public Builder add(MessageType type) {
-            var name = type.name();
+            checkNotNull(type);
+            var name = checkNoClash(type);
             messageTypes.put(name, type);
             return this;
         }
 
+        /**
+         * Adds the given enum type.
+         *
+         * @throws IllegalStateException
+         *         if the builder already has a different type with the same name
+         * @see TypeSet the rules for types with the same name
+         */
         @CanIgnoreReturnValue
         public Builder add(EnumType type) {
-            var name = type.name();
+            checkNotNull(type);
+            var name = checkNoClash(type);
             enumTypes.put(name, type);
             return this;
         }
 
+        /**
+         * Adds the given service type.
+         *
+         * @throws IllegalStateException
+         *         if the builder already has a different type with the same name
+         * @see TypeSet the rules for types with the same name
+         */
         @CanIgnoreReturnValue
         public Builder add(ServiceType type) {
-            var name = type.name();
+            checkNotNull(type);
+            var name = checkNoClash(type);
             serviceTypes.put(name, type);
             return this;
         }
 
+        /**
+         * Adds the given message types.
+         *
+         * @throws IllegalStateException
+         *         if any of the types clashes with a type with the same name
+         *         added before, or with another type of the given ones
+         * @see TypeSet the rules for types with the same name
+         */
         @CanIgnoreReturnValue
         public Builder addAll(Iterable<MessageType> types) {
             checkNotNull(types);
-            var map = uniqueIndex(types, MessageType::name);
-            messageTypes.putAll(map);
+            types.forEach(this::add);
             return this;
+        }
+
+        @CanIgnoreReturnValue
+        private Builder addAll(TypeSet types) {
+            types.messageTypes.values().forEach(this::add);
+            types.enumTypes.values().forEach(this::add);
+            types.serviceTypes.values().forEach(this::add);
+            return this;
+        }
+
+        /**
+         * Ensures that the given type may be added under its name.
+         *
+         * <p>The type may be added if the builder has no type with the same name, or if
+         * the type with the same name is of the same kind and is declared in a file with
+         * the same path.
+         *
+         * @return the name of the type
+         * @throws IllegalStateException
+         *         if the builder already has a different type with the same name
+         */
+        private TypeName checkNoClash(Type<?, ?> type) {
+            var name = type.name();
+            var known = find(name);
+            if (known == null) {
+                return name;
+            }
+            var sameKind = known.descriptor().getClass().equals(type.descriptor().getClass());
+            var knownFile = known.declaringFileName();
+            var newFile = type.declaringFileName();
+            if (sameKind && knownFile.equals(newFile)) {
+                return name;
+            }
+            throw newIllegalStateException(
+                    "Two different Protobuf types have the same name `%s`." +
+                            " One is declared in `%s` (Java class `%s`)," +
+                            " the other in `%s` (Java class `%s`)." +
+                            " Protobuf identifies a type by its fully qualified name," +
+                            " so the types cannot be told apart." +
+                            " Change the package or the name of one of them.",
+                    name, knownFile, known.javaClassName(), newFile, type.javaClassName()
+            );
+        }
+
+        private @Nullable Type<?, ?> find(TypeName name) {
+            Type<?, ?> result = messageTypes.get(name);
+            if (result == null) {
+                result = enumTypes.get(name);
+            }
+            if (result == null) {
+                result = serviceTypes.get(name);
+            }
+            return result;
         }
 
         /**

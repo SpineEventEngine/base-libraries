@@ -31,10 +31,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * Provides only class-level tests.
+ * Provides class-level tests.
  *
- * <p>Other methods of {@link TypeName} are just over {@link TypeUrl} that are tested by
- * its own set of tests.
+ * <p>Other methods of {@link TypeName} are tested by {@code TypeNameSpec}.
  */
 @DisplayName("`TypeName` should")
 class TypeNameTest {

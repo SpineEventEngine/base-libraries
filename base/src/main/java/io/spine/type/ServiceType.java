@@ -66,6 +66,7 @@ public final class ServiceType extends Type<ServiceDescriptor, ServiceDescriptor
         return descriptor().toProto();
     }
 
+    @Deprecated
     @Override
     public TypeUrl url() {
         return TypeUrl.from(descriptor());

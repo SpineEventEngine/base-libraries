@@ -25,13 +25,11 @@ import com.google.protobuf.InvalidProtocolBufferException;
 import com.google.protobuf.Message;
 import io.spine.annotation.Internal;
 import io.spine.annotation.VisibleForTesting;
-import io.spine.code.proto.PackageName;
-import io.spine.option.OptionsProto;
+import io.spine.protobuf.AnyPacker;
 import io.spine.protobuf.Messages;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Objects;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -51,14 +49,23 @@ import static java.lang.String.format;
  * <p>This follows the contract of the {@code type_url} field of {@link Any}, which
  * identifies the type by the content after the last slash.
  *
+ * <p>The prefix does not take part in the identity of a type URL: two type URLs with
+ * the same type name are equal whatever their prefixes are. Type URLs created for
+ * a type, rather than parsed, have the {@link AnyPacker#TYPE_URL_PREFIX} prefix.
+ *
  * @see Any#getTypeUrl()
+ * @deprecated a type URL identifies a type by the type name alone, so this class adds
+ *         nothing to {@link TypeName}. Please use {@link TypeName} instead:
+ *         {@link TypeName#ofEnclosed(AnyOrBuilder)} for packed messages,
+ *         and {@link TypeName#from(Descriptor)} or {@link TypeName#from(EnumDescriptor)}
+ *         for descriptors.
  */
+@Deprecated
 @Immutable
 public final class TypeUrl implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 0L;
-    private static final String SEPARATOR = "/";
 
     /** The prefix of the type URL. */
     private final String prefix;
@@ -80,7 +87,7 @@ public final class TypeUrl implements Serializable {
 
     @VisibleForTesting
     static String composeTypeUrl(String prefix, String typeName) {
-        var url = prefix + SEPARATOR + typeName;
+        var url = prefix + AnyPacker.TYPE_URL_SEPARATOR + typeName;
         return url;
     }
 
@@ -143,8 +150,7 @@ public final class TypeUrl implements Serializable {
                             " Encountered: `%s`.", descriptor.getClass().getName()
             );
         }
-        var prefix = prefixFor(descriptor);
-        return create(prefix, descriptor.getFullName());
+        return create(AnyPacker.TYPE_URL_PREFIX, descriptor.getFullName());
     }
 
     /**
@@ -167,13 +173,13 @@ public final class TypeUrl implements Serializable {
     }
 
     private static void checkTypeUrlFormat(String str) {
-        if (!str.contains(SEPARATOR)) {
+        if (str.indexOf(AnyPacker.TYPE_URL_SEPARATOR) < 0) {
             throw newIllegalArgumentException("Malformed type URL: `%s`.", str);
         }
     }
 
     private static TypeUrl doParse(String typeUrl) {
-        var separatorIndex = typeUrl.lastIndexOf(SEPARATOR);
+        var separatorIndex = typeUrl.lastIndexOf(AnyPacker.TYPE_URL_SEPARATOR);
         if (separatorIndex < 0) {
             throw malformedTypeUrl(typeUrl);
         }
@@ -208,27 +214,6 @@ public final class TypeUrl implements Serializable {
     public static TypeUrl of(Class<? extends Message> cls) {
         var defaultInstance = Messages.getDefaultInstance(cls);
         var result = of(defaultInstance);
-        return result;
-    }
-
-    /**
-     * Obtains the prefix for the passed proto type.
-     *
-     * <p>If the type is a standard proto type, the {@linkplain Prefix#GOOGLE_APIS standard prefix}
-     * is returned.
-     *
-     * <p>For custom types, returns the value specified in the {@linkplain
-     * OptionsProto#typeUrlPrefix file option}.
-     */
-    private static String prefixFor(GenericDescriptor descriptor) {
-        var file = descriptor.getFile();
-        if (file.getPackage()
-                .startsWith(PackageName.googleProtobuf()
-                                       .value())) {
-            return Prefix.GOOGLE_APIS.value();
-        }
-        var result = file.getOptions()
-                         .getExtension(OptionsProto.typeUrlPrefix);
         return result;
     }
 
@@ -292,24 +277,22 @@ public final class TypeUrl implements Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof TypeUrl typeUrl)) {
-            return false;
-        }
-        return Objects.equals(prefix, typeUrl.prefix) &&
-               Objects.equals(typeName, typeUrl.typeName);
+        return this == o
+                || (o instanceof TypeUrl other && typeName.equals(other.typeName));
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(prefix, typeName);
+        return typeName.hashCode();
     }
 
     /**
      * Enumeration of known type URL prefixes.
+     *
+     * @deprecated the prefix of a type URL does not identify a type.
+     *         Messages are packed with the {@link AnyPacker#TYPE_URL_PREFIX} prefix.
      */
+    @Deprecated
     public enum Prefix {
 
         /**

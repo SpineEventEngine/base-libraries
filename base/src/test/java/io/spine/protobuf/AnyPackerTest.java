@@ -25,7 +25,6 @@ import com.google.protobuf.StringValue;
 import io.spine.test.protobuf.MessageToPack;
 import io.spine.testing.TestValues;
 import io.spine.testing.UtilityClassTest;
-import io.spine.type.TypeUrl;
 import io.spine.type.UnexpectedTypeException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -71,11 +70,9 @@ class AnyPackerTest extends UtilityClassTest<AnyPacker> {
     @DisplayName("pack Spine message to Any")
     void packSpineMessageToAny() {
         var actual = pack(spineMsg);
-        var typeUrl = TypeUrl.of(spineMsg);
+        var expected = Any.pack(spineMsg, AnyPacker.TYPE_URL_PREFIX);
 
-        assertEquals(Any.pack(spineMsg)
-                        .getValue(), actual.getValue());
-        assertEquals(typeUrl.value(), actual.getTypeUrl());
+        assertEquals(expected, actual);
     }
 
     @Test
@@ -91,7 +88,7 @@ class AnyPackerTest extends UtilityClassTest<AnyPacker> {
     @Test
     @DisplayName("pack Google message to Any")
     void packGoogleMessageToAny() {
-        var expected = Any.pack(googleMsg);
+        var expected = Any.pack(googleMsg, AnyPacker.TYPE_URL_PREFIX);
 
         var actual = pack(googleMsg);
 
@@ -185,7 +182,7 @@ class AnyPackerTest extends UtilityClassTest<AnyPacker> {
         @DisplayName("bytes don't match the type URL")
         void malformed() {
             var malformed = Any.newBuilder()
-                    .setTypeUrl(TypeUrl.of(Empty.class).value())
+                    .setTypeUrl(Any.pack(Empty.getDefaultInstance()).getTypeUrl())
                     .setValue(ByteString.copyFromUtf8("malformed bytes"))
                     .build();
             assertThrows(UnexpectedTypeException.class, () -> unpack(malformed));
@@ -195,7 +192,7 @@ class AnyPackerTest extends UtilityClassTest<AnyPacker> {
         @DisplayName("bytes don't match the function's predefined class")
         void malformedInFunction() {
             var malformed = Any.newBuilder()
-                    .setTypeUrl(TypeUrl.of(Empty.class).value())
+                    .setTypeUrl(Any.pack(Empty.getDefaultInstance()).getTypeUrl())
                     .setValue(ByteString.copyFromUtf8("malformed bytes"))
                     .build();
             var fun = unpackFunc(Empty.class);

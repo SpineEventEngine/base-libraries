@@ -30,7 +30,6 @@ import org.checkerframework.checker.nullness.qual.MonotonicNonNull;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.locks.Lock;
@@ -167,6 +166,21 @@ public class KnownTypes implements Serializable {
     }
 
     /**
+     * Obtains the name of the Java class generated for the Protobuf type with the given name.
+     *
+     * @param type
+     *         the name of the type
+     * @return Java class name
+     * @throws UnknownTypeException
+     *         if there is no such type known to the application
+     */
+    public ClassName classNameOf(TypeName type) throws UnknownTypeException {
+        checkNotNull(type);
+        var result = get(type).javaClassName();
+        return result;
+    }
+
+    /**
      * Retrieves a Java class name generated for the Protobuf type by its type URL
      * to be used to parse {@link Message Message} from {@link Any}.
      *
@@ -175,18 +189,29 @@ public class KnownTypes implements Serializable {
      * @return Java class name
      * @throws UnknownTypeException
      *         if there is no such type known to the application
+     * @deprecated please use {@link #classNameOf(TypeName)}.
      */
+    @Deprecated
     public ClassName classNameOf(TypeUrl type) throws UnknownTypeException {
-        if (!instance().contains(type)) {
-            throw new UnknownTypeException(type.typeName().value());
-        }
-        var result = instance().get(type);
-        return result;
+        checkNotNull(type);
+        return classNameOf(type.typeName());
+    }
+
+    /**
+     * Retrieves the names of Protobuf types known to the application.
+     */
+    public Set<TypeName> allNames() {
+        return types().stream()
+                      .map(Type::name)
+                      .collect(toSet());
     }
 
     /**
      * Retrieves Protobuf type URLs known to the application.
+     *
+     * @deprecated please use {@link #allNames()}.
      */
+    @Deprecated
     public Set<TypeUrl> allUrls() {
         return types().stream()
                       .map(Type::url)
@@ -213,16 +238,47 @@ public class KnownTypes implements Serializable {
     }
 
     /**
+     * Retrieves the names of all the types that belong to the given package
+     * or its subpackages.
+     *
+     * @param packageName
+     *         proto package name
+     * @return names of the types that belong to the given package
+     */
+    public Set<TypeName> allNamesFromPackage(String packageName) {
+        checkNotNull(packageName);
+        var result = allNames().stream()
+                .filter(name -> name.belongsTo(packageName))
+                .collect(toSet());
+        return result;
+    }
+
+    /**
      * Retrieves all the types that belong to the given package or its subpackages.
      *
      * @param packageName
      *         proto package name
      * @return set of {@link TypeUrl TypeUrl}s of types that belong to the given package
+     * @deprecated please use {@link #allNamesFromPackage(String)}.
      */
+    @Deprecated
     public Set<TypeUrl> allFromPackage(String packageName) {
         var result = allUrls().stream()
                 .filter(url -> url.typeName().belongsTo(packageName))
                 .collect(toSet());
+        return result;
+    }
+
+    /**
+     * Tells if the type with the given name is known to the system.
+     *
+     * @param typeName
+     *         the name of the type to look up
+     * @return {@code true} if the given type is known, {@code false} otherwise
+     */
+    public boolean contains(TypeName typeName) {
+        checkNotNull(typeName);
+        var result = typeSet.contains(typeName);
         return result;
     }
 
@@ -232,11 +288,12 @@ public class KnownTypes implements Serializable {
      * @param typeUrl
      *         the {@code TypeUrl} to look up
      * @return {@code true} if the given type is known, {@code false} otherwise
+     * @deprecated please use {@link #contains(TypeName)}.
      */
+    @Deprecated
     public boolean contains(TypeUrl typeUrl) {
-        var name = typeUrl.typeName();
-        var result = typeSet.contains(name);
-        return result;
+        checkNotNull(typeUrl);
+        return contains(typeUrl.typeName());
     }
 
     /**
@@ -255,38 +312,22 @@ public class KnownTypes implements Serializable {
         return result;
     }
 
-    private ClassName get(TypeUrl typeUrl) {
-        var type = get(typeUrl.typeName());
-        var result = type.javaClassName();
-        return result;
-    }
-
     @Override
     public String toString() {
         var result = new StringBuilder(KnownTypes.class.getSimpleName());
         result.append(':')
               .append(lineSeparator());
-        var urls = printAllTypes();
-        result.append(urls);
+        var names = printAllTypes();
+        result.append(names);
         return result.toString();
     }
 
     /**
-     * Prints alphabetically sorted URLs of the known types, having each type on a separate line.
+     * Prints alphabetically sorted names of the known types, having each type
+     * on a separate line.
      */
     public String printAllTypes() {
-        return joinByLines(allUrlList());
-    }
-
-    /**
-     * Obtains an alphabetically sorted URL list of all known types.
-     */
-    private List<String> allUrlList() {
-        var result = allUrls().stream()
-                .map(TypeUrl::value)
-                .sorted()
-                .collect(toImmutableList());
-        return result;
+        return joinByLines(typeNames());
     }
 
     /**
