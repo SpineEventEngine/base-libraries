@@ -26,7 +26,11 @@ import static io.spine.type.ProtoTexts.shortDebugString;
 import static java.util.Objects.requireNonNull;
 
 /**
- * Utilities for converting message-based identifiers to String.
+ * Converts message-based identifiers to short strings meant for display.
+ *
+ * <p>The strings are not unique: different identifiers may give the same string.
+ *
+ * @see Identifier#toString(Object)
  */
 final class MessageIdToString {
 
@@ -36,6 +40,26 @@ final class MessageIdToString {
     private MessageIdToString() {
     }
 
+    /**
+     * Converts the passed identifier to a string.
+     *
+     * <p>If a stringifier is registered for the class of the message in
+     * the {@link StringifierRegistry}, the method returns the output of this stringifier.
+     *
+     * <p>Otherwise, the result depends on how many fields of the message are set:
+     * <ul>
+     *   <li>One field — the value of the field without its name. If the value is a message,
+     *       it is converted by this method.
+     *   <li>Several fields — the short debug string of the message, in which every
+     *       {@code ": "} is replaced with {@code "="}, including those inside field values.
+     *   <li>No fields — the {@link Identifier#EMPTY_ID}.
+     * </ul>
+     *
+     * @param message
+     *         the identifier to convert
+     * @return the string to display, which may be empty if a stringifier or the value of
+     *         the only field gives an empty string
+     */
     static String convert(Message message) {
         checkNotNull(message);
         String result;
