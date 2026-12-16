@@ -109,7 +109,8 @@ public fun <T : Message> Class<T>.fromJson(json: String): T {
     } catch (e: InvalidProtocolBufferException) {
         throw newIllegalStateException(
             e,
-            "The JSON text (`$json`) cannot be parsed to an instance of the class `$name`."
+            "The JSON text (`$json`) cannot be parsed to an instance of" +
+                    " the class `${sourceName()}`."
         )
     }
 }
