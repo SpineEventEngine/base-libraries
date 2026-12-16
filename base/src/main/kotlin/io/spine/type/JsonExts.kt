@@ -96,7 +96,7 @@ public fun MessageOrBuilder.toCompactJson(): String =
 /**
  * Parses a message of the type [T] from the given [json] representation.
  *
- * @throws IllegalArgumentException if the message of this type cannot be parsed
+ * @throws IllegalStateException if the message of this type cannot be parsed
  *  from the given string.
  */
 public fun <T : Message> Class<T>.fromJson(json: String): T {
