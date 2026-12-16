@@ -26,6 +26,7 @@ import java.util.function.Consumer;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static io.spine.reflect.Invokables.callParameterlessCtor;
 import static io.spine.string.Diags.backtick;
+import static io.spine.type.Classes.sourceName;
 import static io.spine.util.Exceptions.newIllegalArgumentException;
 import static io.spine.util.Exceptions.newIllegalStateException;
 import static java.lang.String.format;
@@ -214,7 +215,7 @@ public final class Environment implements WithLogging {
                 .orElseThrow(() -> newIllegalArgumentException(
                         "The environment type `%s` was not registered." +
                                 " Please call `register(%s)`.",
-                        cls.getCanonicalName(), cls.getCanonicalName()
+                        sourceName(cls), sourceName(cls)
                 ));
         @SuppressWarnings("unchecked")
         var foundType = (T) found;
@@ -358,18 +359,18 @@ public final class Environment implements WithLogging {
         if (previous == null) {
             if (newCurrent != null) {
                 logger().atDebug().log(() -> format(
-                        "`Environment` set to `%s`.", newCurrent.getName()));
+                        "`Environment` set to `%s`.", sourceName(newCurrent)));
             }
         } else {
             if (previous.equals(newCurrent)) {
                 logger().atDebug().log(() -> format(
-                        "`Environment` stays `%s`.", newCurrent.getName()));
+                        "`Environment` stays `%s`.", sourceName(newCurrent)));
             } else {
                 var newType = newCurrent != null
-                              ? backtick(newCurrent.getName())
+                              ? backtick(sourceName(newCurrent))
                               : "undefined";
                 logger().atDebug().log(() -> format(
-                        "`Environment` turned from `%s` to %s.", previous.getName(), newType));
+                        "`Environment` turned from `%s` to %s.", sourceName(previous), newType));
             }
         }
     }

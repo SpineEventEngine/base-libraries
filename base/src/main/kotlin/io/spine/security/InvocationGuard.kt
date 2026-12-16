@@ -15,6 +15,7 @@
 package io.spine.security
 
 import io.spine.security.CallerProvider.previousCallerClass
+import io.spine.type.sourceName
 import org.checkerframework.checker.signature.qual.ClassGetName
 import org.checkerframework.checker.signature.qual.FullyQualifiedName
 
@@ -53,7 +54,8 @@ public object InvocationGuard {
     }
 
     private fun nonAllowedCaller(callingClass: @ClassGetName Class<*>): SecurityException {
-        val msg = "The class `${callingClass.name}` is not allowed to perform this operation."
+        val msg = "The class `${callingClass.sourceName()}`" +
+                " is not allowed to perform this operation."
         return SecurityException(msg)
     }
 }

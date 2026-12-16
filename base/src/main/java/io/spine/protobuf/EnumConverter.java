@@ -18,6 +18,7 @@ import com.google.protobuf.EnumValue;
 import com.google.protobuf.ProtocolMessageEnum;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static io.spine.type.Classes.sourceName;
 import static io.spine.util.Exceptions.newIllegalArgumentException;
 
 /**
@@ -111,7 +112,7 @@ final class EnumConverter extends ProtoConverter<EnumValue, Enum<? extends Proto
     private IllegalArgumentException unknownNumber(int number) {
         throw newIllegalArgumentException(
                 "Could not find a enum value of type `%s` for number `%d`.",
-                type.getCanonicalName(), number
+                sourceName(type), number
         );
     }
 }

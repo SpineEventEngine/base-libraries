@@ -19,6 +19,7 @@ import com.google.protobuf.ByteString
 import com.google.protobuf.Message
 import com.google.protobuf.ProtocolMessageEnum
 import io.spine.annotation.Internal
+import io.spine.type.sourceName
 
 /**
  * Performs conversion of a [Protobuf Message][Message] to its Java counterpart and back.
@@ -85,7 +86,7 @@ internal abstract class ProtoConverter<M : Message, T : Any> : Converter<M, T>()
                 converter = PrimitiveConverter<Message, Any>()
             } else {
                 throw UnsupportedOperationException(
-                    "Cannot find a `ProtoConverter` for Protobuf type: `${type.canonicalName}`."
+                    "Cannot find a `ProtoConverter` for Protobuf type: `${type.sourceName()}`."
                 )
             }
             @Suppress("UNCHECKED_CAST") // Logically checked.

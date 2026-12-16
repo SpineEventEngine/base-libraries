@@ -242,9 +242,10 @@ internal class TypeUrlSpec {
         }
 
         private fun assertRejects(d: GenericDescriptor) {
-            assertThrows<IllegalArgumentException> {
+            val exception = assertThrows<IllegalArgumentException> {
                 TypeUrl.ofTypeOrService(d)
             }
+            exception.message shouldContain "`${d.javaClass.canonicalName}`"
         }
     }
 

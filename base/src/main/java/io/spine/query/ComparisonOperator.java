@@ -20,6 +20,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Objects;
 
+import static io.spine.type.Classes.sourceName;
 import static java.lang.String.format;
 
 /**
@@ -103,8 +104,8 @@ public enum ComparisonOperator {
             if (left.getClass() != right.getClass()) {
                 throw new IllegalArgumentException(
                         format("Cannot compare an instance of %s to an instance of %s.",
-                               left.getClass(),
-                               right.getClass())
+                               sourceName(left.getClass()),
+                               sourceName(right.getClass()))
                 );
             }
             if (left instanceof Timestamp firstT) {
@@ -119,8 +120,7 @@ public enum ComparisonOperator {
             }
             throw new UnsupportedOperationException(format(
                     "Comparison operations are not supported for type %s.",
-                    left.getClass()
-                        .getCanonicalName())
+                    sourceName(left.getClass()))
             );
         }
 

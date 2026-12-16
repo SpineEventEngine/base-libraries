@@ -18,6 +18,7 @@ import io.spine.annotation.Internal
 import io.spine.base.ListOfAnys
 import io.spine.base.listOfAnys
 import io.spine.protobuf.TypeConverter.toAny
+import io.spine.type.sourceName
 
 /**
  * Converts a list of [kotlin.Any] to [ListOfAnys] proto message.
@@ -30,7 +31,8 @@ internal class ListConverter : ProtoConverter<ListOfAnys, List<Any>>() {
 
     override fun toObject(input: ListOfAnys): List<Any> =
         throw UnsupportedOperationException(
-            "`${javaClass.name}` does not support conversion of Protobuf messages to `List`."
+            "`${javaClass.sourceName()}` does not support conversion" +
+                    " of Protobuf messages to `List`."
         )
 
     override fun toMessage(input: List<Any>): ListOfAnys {

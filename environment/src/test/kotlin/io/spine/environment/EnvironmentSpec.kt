@@ -55,6 +55,19 @@ internal class EnvironmentSpec {
     }
 
     @Test
+    fun `give the source name of an unregistered local type`() {
+        class Local : CustomEnvironmentType<Local>() {
+            override fun enabled(): Boolean = false
+            override fun self(): Local = this
+        }
+
+        val exception = shouldThrow<IllegalArgumentException> {
+            environment.whenDetected(Local::class.java) { /* no-op */ }
+        }
+        exception.message shouldContain "`register(${Local::class.java.name})`"
+    }
+
+    @Test
     fun `stay in the same type when set to the current one again`() {
         environment.setTo(Tests::class.java)
         environment.setTo(Tests::class.java)

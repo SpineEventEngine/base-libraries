@@ -38,6 +38,7 @@ import static io.spine.string.Stringifiers.forString;
 import static io.spine.string.Stringifiers.forTimestamp;
 import static io.spine.string.Stringifiers.newForEnum;
 import static io.spine.string.Stringifiers.newForMessage;
+import static io.spine.type.Classes.sourceName;
 import static java.lang.String.format;
 import static java.util.Collections.synchronizedMap;
 
@@ -110,7 +111,10 @@ public final class StringifierRegistry {
             return result;
         }
 
-        var errMsg = format("No stringifier registered for the type: %s", typeOfT);
+        var typeName = typeOfT instanceof Class<?> cls
+                       ? sourceName(cls)
+                       : typeOfT.getTypeName();
+        var errMsg = format("No stringifier registered for the type: %s", typeName);
         throw new MissingStringifierException(errMsg);
     }
 
