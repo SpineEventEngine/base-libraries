@@ -17,6 +17,7 @@ package io.spine.protobuf
 import com.google.protobuf.Message
 import com.google.protobuf.stringValue
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.instanceOf
 import io.spine.test.protobuf.MessageToPack
 import io.spine.test.protobuf.messageToPack
@@ -63,6 +64,16 @@ class AnyExtensionsSpec {
         assertThrows<IllegalArgumentException> {
             any.unpack<Message>()
         }
+    }
+
+    @Test
+    fun `give the source name of a local non-final class in the error message`() {
+        abstract class Local : Message
+
+        val exception = assertThrows<IllegalArgumentException> {
+            messageToPack {}.pack().unpack<Local>()
+        }
+        exception.message shouldContain "`${Local::class.java.name}` is not `final`"
     }
 
     @Test

@@ -15,6 +15,7 @@
 package io.spine.protobuf
 
 import com.google.protobuf.Message
+import io.spine.type.sourceName
 import com.google.protobuf.Any as AnyProto
 
 /**
@@ -33,7 +34,7 @@ public inline fun <reified T : Message> AnyProto.unpack(): T {
     val cls = T::class
     require(cls.isFinal) {
         "Message type for the `unpack` call must be a concrete message, with a `final` class." +
-                " `${cls.qualifiedName}` is not `final`." +
+                " `${cls.java.sourceName()}` is not `final`." +
                 " Please use `unpackKnownType()` if concrete message type is not available."
     }
     return AnyPacker.unpack(this, cls.java)

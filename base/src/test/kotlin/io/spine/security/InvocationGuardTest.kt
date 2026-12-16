@@ -58,14 +58,6 @@ internal class InvocationGuardTest {
         exception.message shouldContain "`io.spine.security.InvocationGuardTest.NestedCaller`"
     }
 
-    private object GuardedApi {
-        fun operation() = InvocationGuard.allowOnly("java.lang.Boolean")
-    }
-
-    private object NestedCaller {
-        fun call() = GuardedApi.operation()
-    }
-
     @Test
     fun `do not throw on allowed class`() {
         val callingClass = CallerProvider.callerClass().getName()
@@ -78,5 +70,13 @@ internal class InvocationGuardTest {
 
     private fun assertThrowsOn(executable: Executable) {
         assertThrows(SecurityException::class.java, executable)
+    }
+
+    private object GuardedApi {
+        fun operation() = InvocationGuard.allowOnly("java.lang.Boolean")
+    }
+
+    private object NestedCaller {
+        fun call() = GuardedApi.operation()
     }
 }
