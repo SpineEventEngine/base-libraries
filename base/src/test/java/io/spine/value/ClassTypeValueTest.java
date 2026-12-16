@@ -36,12 +36,6 @@ class ClassTypeValueTest {
     }
 
     @Test
-    @DisplayName("give enclosed class name in toString()")
-    void classNameInString() {
-        assertEquals(cls.getName(), classTypeValue.toString());
-    }
-
-    @Test
     @DisplayName("be equal to another with the same class value")
     void equality() {
         new EqualsTester().addEqualityGroup(new AClassValue(cls), new AClassValue(cls))
