@@ -17,12 +17,14 @@ package io.spine.type
 import com.google.protobuf.Any
 import com.google.protobuf.ByteString
 import com.google.protobuf.DescriptorProtos.FieldOptions
+import com.google.protobuf.InvalidProtocolBufferException
 import com.google.protobuf.Message
 import com.google.protobuf.StringValue
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.types.shouldBeInstanceOf
 import io.spine.base.Identifier
 import io.spine.json.given.Node
 import io.spine.json.given.node
@@ -94,6 +96,16 @@ internal class JsonSpec {
             FieldOptions::class.java.fromJson("{ this is not valid JSON")
         }
         exception.message shouldContain "`com.google.protobuf.DescriptorProtos.FieldOptions`"
+    }
+
+    @Test
+    fun `give the text of malformed JSON with a percent sign as is`() {
+        val json = "{ \"value\": \"50% of %s\""
+        val exception = shouldThrow<IllegalStateException> {
+            WrappedString::class.java.fromJson(json)
+        }
+        exception.message shouldContain json
+        exception.cause.shouldBeInstanceOf<InvalidProtocolBufferException>()
     }
 
     @Test
