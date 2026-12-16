@@ -125,6 +125,8 @@ internal class TypeSetTest {
                 it shouldContainString twinName.value()
                 it shouldContainString "given/clash/first.proto"
                 it shouldContainString "given/clash/second.proto"
+                it shouldContainString "`given.clash.First.Twin`"
+                it shouldContainString "`given.clash.Second.Twin`"
             }
         }
 

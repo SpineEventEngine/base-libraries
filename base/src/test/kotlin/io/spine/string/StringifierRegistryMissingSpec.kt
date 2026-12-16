@@ -14,7 +14,10 @@
 
 package io.spine.string
 
+import com.google.common.reflect.TypeToken
 import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 
@@ -26,5 +29,23 @@ internal class StringifierRegistryMissingSpec {
         shouldThrow<MissingStringifierException> {
             StringifierRegistry.getFor<Any>(Any::class.java)
         }
+    }
+
+    @Test
+    fun `give the source name of a class without a stringifier`() {
+        val exception = shouldThrow<MissingStringifierException> {
+            StringifierRegistry.getFor<Any>(Map.Entry::class.java)
+        }
+        exception.message shouldBe
+                "No stringifier registered for the type: java.util.Map.Entry"
+    }
+
+    @Test
+    fun `give the name of a generic type without a stringifier`() {
+        val listOfStrings = object : TypeToken<List<String>>() {}.type
+        val exception = shouldThrow<MissingStringifierException> {
+            StringifierRegistry.getFor<Any>(listOfStrings)
+        }
+        exception.message shouldContain listOfStrings.typeName
     }
 }

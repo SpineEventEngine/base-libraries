@@ -425,7 +425,9 @@ public final class TypeSet {
                             " Protobuf identifies a type by its fully qualified name," +
                             " so the types cannot be told apart." +
                             " Change the package or the name of one of them.",
-                    name, knownFile, known.javaClassName(), newFile, type.javaClassName()
+                    name,
+                    knownFile, known.javaClassName().canonicalName(),
+                    newFile, type.javaClassName().canonicalName()
             );
         }
 

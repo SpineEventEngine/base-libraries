@@ -20,6 +20,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Strings.nullToEmpty;
 import static com.google.common.base.Throwables.getRootCause;
 import static com.google.common.base.Throwables.getStackTraceAsString;
+import static io.spine.type.Classes.sourceName;
 
 /**
  * Utility class for working with {@link Error}s.
@@ -75,7 +76,8 @@ public final class Errors {
     /**
      * Converts the given {@code Throwable} into an {@link Error} builder.
      *
-     * <p>The class FQN of the {@code Throwable} becomes the {@code Error.type}.
+     * <p>The {@linkplain io.spine.type.Classes#sourceName(Class) source name} of the class of
+     * the {@code Throwable} becomes the {@code Error.type}.
      *
      * <p>The message of the {@code Throwable} becomes the {@code Error.message}.
      *
@@ -92,7 +94,7 @@ public final class Errors {
     @SuppressWarnings({"CheckReturnValue", "ResultOfMethodCallIgnored"}) // Calling builder.
     private static Error.Builder toErrorBuilder(Throwable throwable) {
         checkNotNull(throwable);
-        var type = throwable.getClass().getCanonicalName();
+        var type = sourceName(throwable.getClass());
         var message = nullToEmpty(throwable.getMessage());
         var stacktrace = getStackTraceAsString(throwable);
         var result = Error.newBuilder()

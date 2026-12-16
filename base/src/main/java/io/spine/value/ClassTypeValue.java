@@ -18,6 +18,8 @@ import com.google.errorprone.annotations.Immutable;
 
 import java.io.Serial;
 
+import static io.spine.type.Classes.sourceName;
+
 /**
  * Abstract base for classes holding a value of a {@link Class}.
  *
@@ -39,12 +41,11 @@ public abstract class ClassTypeValue<T> extends ValueHolder<Class<? extends T>> 
     }
 
     /**
-     * Returns {@linkplain Class#getName() the name} of the enclosed class value.
-     *
-     * @return the value class name
+     * Returns the {@linkplain io.spine.type.Classes#sourceName(Class) source name}
+     * of the enclosed class.
      */
     @Override
     public String toString() {
-        return value().getName();
+        return sourceName(value());
     }
 }

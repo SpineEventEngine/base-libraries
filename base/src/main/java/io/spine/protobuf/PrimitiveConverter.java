@@ -27,7 +27,8 @@ import com.google.protobuf.StringValue;
 import com.google.protobuf.UInt32Value;
 import com.google.protobuf.UInt64Value;
 
-import static com.google.common.base.Preconditions.checkArgument;
+import static io.spine.type.Classes.sourceName;
+import static io.spine.util.Exceptions.newIllegalArgumentException;
 import static java.util.Objects.requireNonNull;
 
 /**
@@ -38,10 +39,7 @@ import static java.util.Objects.requireNonNull;
  * @param <T>
  *         the type to convert to and from the message
  * @implNote The arguments are checked during the conversion and an
- *         {@link IllegalArgumentException} is thrown in case of mismatch. The type name used in
- *         the error message is a simple {@link Class#getName() Class.getName()} call result.
- *         It's the best-performant solution among options, such as
- *         {@link Class#getCanonicalName() Class.getCanonicalName()}.
+ *         {@link IllegalArgumentException} is thrown in case of mismatch.
  */
 final class PrimitiveConverter<M extends Message, T> extends ProtoConverter<M, T> {
 
@@ -106,22 +104,22 @@ final class PrimitiveConverter<M extends Message, T> extends ProtoConverter<M, T
     private Converter<M, T> wrapperConverter(Class<?> boxedType) {
         @SuppressWarnings("unchecked")
         var converter = (Converter<M, T>) PROTO_WRAPPER_TO_CONVERTER.get(boxedType);
-        checkArgument(
-                converter != null,
-                "Could not find a primitive type for `%s`.",
-                boxedType.getName()
-        );
+        if (converter == null) {
+            throw newIllegalArgumentException(
+                    "Could not find a primitive type for `%s`.", sourceName(boxedType)
+            );
+        }
         return converter;
     }
 
     private Converter<T, M> primitiveConverter(Class<?> cls) {
         @SuppressWarnings("unchecked")
         var converter = (Converter<M, T>) PRIMITIVE_TO_CONVERTER.get(cls);
-        checkArgument(
-                converter != null,
-                "Could not find a wrapper type for `%s`.",
-                cls.getName()
-        );
+        if (converter == null) {
+            throw newIllegalArgumentException(
+                    "Could not find a wrapper type for `%s`.", sourceName(cls)
+            );
+        }
         return converter.reverse();
     }
 

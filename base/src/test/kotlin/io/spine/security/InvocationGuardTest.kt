@@ -14,6 +14,8 @@
 
 package io.spine.security
 
+import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.string.shouldContain
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.fail
 import org.junit.jupiter.api.DisplayName
@@ -49,6 +51,14 @@ internal class InvocationGuardTest {
     }
 
     @Test
+    fun `give the source name of a class which is not allowed`() {
+        val exception = shouldThrow<SecurityException> {
+            NestedCaller.call()
+        }
+        exception.message shouldContain "`io.spine.security.InvocationGuardTest.NestedCaller`"
+    }
+
+    @Test
     fun `do not throw on allowed class`() {
         val callingClass = CallerProvider.callerClass().getName()
         try {
@@ -60,5 +70,13 @@ internal class InvocationGuardTest {
 
     private fun assertThrowsOn(executable: Executable) {
         assertThrows(SecurityException::class.java, executable)
+    }
+
+    private object GuardedApi {
+        fun operation() = InvocationGuard.allowOnly("java.lang.Boolean")
+    }
+
+    private object NestedCaller {
+        fun call() = GuardedApi.operation()
     }
 }

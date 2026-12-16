@@ -16,8 +16,10 @@ package io.spine.protobuf
 
 import com.google.protobuf.Message
 import com.google.protobuf.StringValue
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
+import io.kotest.matchers.string.shouldContain
 import io.spine.option.EntityOption
 import io.spine.test.messages.MessageWithStringValue
 import io.spine.testing.Assertions.assertIllegalArgument
@@ -53,6 +55,16 @@ internal class MessageExtsSpec {
         assertIllegalArgument {
             builderFor(Message::class.java)
         }
+    }
+
+    @Test
+    fun `give the source name of a non-generated local message class`() {
+        abstract class Local : Message
+
+        val exception = shouldThrow<IllegalArgumentException> {
+            builderFor(Local::class.java)
+        }
+        exception.message shouldContain "`${Local::class.java.name}`"
     }
 
     @Test

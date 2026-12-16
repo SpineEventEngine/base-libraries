@@ -19,6 +19,7 @@ package io.spine.protobuf
 import com.google.protobuf.Any
 import com.google.protobuf.Message
 import io.spine.annotation.Internal
+import io.spine.type.sourceName
 import java.lang.reflect.Type
 import kotlin.reflect.KClass
 
@@ -71,7 +72,7 @@ public fun <M : Message> builderFor(cls: Class<M>): Message.Builder {
         cls.defaultInstance.toBuilder()
     } catch (e: Exception) {
         throw IllegalArgumentException(
-            "Class `${cls.canonicalName}` must be a generated proto message.", e
+            "Class `${cls.sourceName()}` must be a generated proto message.", e
         )
     }
 }

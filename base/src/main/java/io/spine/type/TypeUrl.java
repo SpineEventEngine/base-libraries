@@ -33,6 +33,7 @@ import java.io.Serializable;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static io.spine.type.Classes.sourceName;
 import static io.spine.util.Exceptions.newIllegalArgumentException;
 import static io.spine.util.Preconditions2.checkNotEmptyOrBlank;
 import static java.lang.String.format;
@@ -147,7 +148,7 @@ public final class TypeUrl implements Serializable {
              descriptor instanceof ServiceDescriptor)) {
             throw newIllegalArgumentException(
                     "Only messages, enums, or services can have type URLs." +
-                            " Encountered: `%s`.", descriptor.getClass().getName()
+                            " Encountered: `%s`.", sourceName(descriptor.getClass())
             );
         }
         return create(AnyPacker.TYPE_URL_PREFIX, descriptor.getFullName());

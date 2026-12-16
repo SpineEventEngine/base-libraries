@@ -19,6 +19,7 @@ import io.spine.base.MapOfAnys
 import io.spine.base.MapOfAnysKt.entry
 import io.spine.base.mapOfAnys
 import io.spine.protobuf.TypeConverter.toAny
+import io.spine.type.sourceName
 
 /**
  * Converts a map of [kotlin.Any] to [MapOfAnys] proto message.
@@ -31,7 +32,8 @@ internal class MapConverter : ProtoConverter<MapOfAnys, Map<Any, Any>>() {
 
     override fun toObject(input: MapOfAnys): Map<Any, Any> =
         throw UnsupportedOperationException(
-            "`${javaClass.name}` does not support conversion of Protobuf messages to `Map`."
+            "`${javaClass.sourceName()}` does not support conversion" +
+                    " of Protobuf messages to `Map`."
         )
 
     override fun toMessage(input: Map<Any, Any>): MapOfAnys {

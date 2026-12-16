@@ -47,6 +47,7 @@ import static com.google.protobuf.DescriptorProtos.FieldDescriptorProto.Type.TYP
 import static com.google.protobuf.DescriptorProtos.FieldDescriptorProto.Type.TYPE_STRING;
 import static com.google.protobuf.DescriptorProtos.FieldDescriptorProto.Type.TYPE_UINT32;
 import static com.google.protobuf.DescriptorProtos.FieldDescriptorProto.Type.TYPE_UINT64;
+import static io.spine.type.Classes.sourceName;
 import static io.spine.util.Exceptions.newIllegalArgumentException;
 import static io.spine.util.Exceptions.newIllegalStateException;
 
@@ -260,7 +261,7 @@ public final class Identifier<I> {
 
     private static <I> IllegalArgumentException unsupportedClass(Class<I> idClass) {
         return newIllegalArgumentException("Unsupported ID class encountered: `%s`.",
-                                           idClass.getName());
+                                           sourceName(idClass));
     }
 
     /**
