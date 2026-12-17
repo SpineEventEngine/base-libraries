@@ -160,7 +160,7 @@ public final class Time {
         public Timestamp currentTime() {
             var millis = System.currentTimeMillis();
             var seconds = (millis / 1000);
-            @SuppressWarnings("NumericCastThatLosesPrecision")
+            @SuppressWarnings("NumericCastThatLosesPrecision") // Less than a second, so fits `int`.
             var nanos = (int) (millis % 1000) * (int) MILLISECONDS.toNanos(1);
             var nanosOnly = IncrementalNanos.valueForTime(seconds, nanos);
             var result = Timestamp.newBuilder()
@@ -210,11 +210,11 @@ public final class Time {
     @ThreadSafe
     static final class IncrementalNanos {
 
-        @SuppressWarnings("NumericCastThatLosesPrecision")
+        @SuppressWarnings("NumericCastThatLosesPrecision") // 1 000 000 fits `int`.
         private static final int NANOS_PER_MILLISECOND = (int) MILLISECONDS.toNanos(1);
 
         @VisibleForTesting
-        @SuppressWarnings("NumericCastThatLosesPrecision")
+        @SuppressWarnings("NumericCastThatLosesPrecision") // 1 000 fits `int`.
         static final int NANOS_PER_MICROSECOND = (int) MICROSECONDS.toNanos(1);
 
         private static final IncrementalNanos instance = new IncrementalNanos();
