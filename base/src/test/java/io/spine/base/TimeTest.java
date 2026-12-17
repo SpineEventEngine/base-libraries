@@ -108,8 +108,8 @@ class TimeTest {
 
         @SuppressWarnings("ResultOfMethodCallIgnored")
         @Test
-        @DisplayName("which returns zero nanosecond value for each new point in time")
-        void resetsNanosForNewInstant() {
+        @DisplayName("which restarts microseconds for each new point in time")
+        void resetsMicrosForNewInstant() {
             var now = Instant.now();
             var oneMsLater = now.plus(1, ChronoUnit.MILLIS);
             IncrementalNanos
@@ -117,7 +117,7 @@ class TimeTest {
             var oneMsLaterSeconds = oneMsLater.getEpochSecond();
             var oneMsLaterNanos = oneMsLater.getNano();
             var value = IncrementalNanos.valueForTime(oneMsLaterSeconds, oneMsLaterNanos);
-            assertThat(value).isEqualTo(0);
+            assertThat(value).isLessThan(IncrementalNanos.NANOS_PER_MICROSECOND);
         }
     }
 

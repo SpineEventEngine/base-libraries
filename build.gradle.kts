@@ -30,7 +30,14 @@ buildscript {
     configurations {
         all {
             resolutionStrategy {
-                force(io.spine.dependency.local.Reflect.lib)
+                // The transitive dependencies of ToolBase bring different versions of
+                // `kotlin-bom` and `spine-annotations`. Remove an artifact from this list
+                // when the build passes without it.
+                force(
+                    io.spine.dependency.lib.Kotlin.bom,
+                    io.spine.dependency.local.Base.annotations,
+                    io.spine.dependency.local.Reflect.lib,
+                )
             }
         }
     }
