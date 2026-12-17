@@ -14,9 +14,11 @@
 
 package io.spine.base
 
+import com.google.protobuf.copy
 import io.kotest.matchers.collections.shouldBeStrictlyIncreasing
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeInRange
+import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.spine.base.Time.IncrementalNanos
 import io.spine.base.Time.IncrementalNanos.NANOS_PER_MICROSECOND
@@ -26,7 +28,7 @@ import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
 /**
- * Supplements [TimeTest] with the tests of random nanoseconds in the emulated time values.
+ * Supplements [TimeTest] with tests of random nanoseconds in the emulated time values.
  */
 @DisplayName("`Time` should")
 internal class TimeSpec : UtilityClassTest<Time>(Time::class.java) {
@@ -47,25 +49,27 @@ internal class TimeSpec : UtilityClassTest<Time>(Time::class.java) {
     `emulate values within a millisecond which` {
 
         /**
-         * All the values available for a single point in time, in the order of their creation.
+         * The point in time one second ahead of the current one.
          *
-         * The emulator starts over when it gets a point in time other than the previous one.
-         * The call to [Time.systemTime] makes the current time the previous point, so
-         * the values are obtained for the time one second later.
+         * It differs from the point last used by [Time.systemTime], so the emulator starts
+         * over from zero microseconds.
          */
-        private val values: List<Int> = run {
-            val now = Time.systemTime()
-            List(CALLS_PER_MILLI) {
-                IncrementalNanos.valueForTime(now.seconds + 1, now.nanos)
-            }
-        }
+        private val pointInTime = Time.systemTime().copy { seconds += 1 }
+
+        /**
+         * The values obtained before the microseconds are reset, in the order of their creation.
+         */
+        private val values = List(CALLS_PER_MILLI) { nextValue() }
+
+        private fun nextValue(): Int =
+            IncrementalNanos.valueForTime(pointInTime.seconds, pointInTime.nanos)
 
         @Test
         fun `have random nanoseconds`() {
             val nanos = values.map { it % NANOS_PER_MICROSECOND }
 
             nanos.distinct().size shouldBeGreaterThan 1
-            // The chance of having no value in the upper half of the range is 1 to 2^1000.
+            // The chance of having no value in the upper half of the range is negligible.
             nanos.max() shouldBeGreaterThan NANOS_PER_MICROSECOND / 2
         }
 
@@ -86,6 +90,11 @@ internal class TimeSpec : UtilityClassTest<Time>(Time::class.java) {
             values.forEachIndexed { index, value ->
                 value / NANOS_PER_MICROSECOND shouldBe index
             }
+        }
+
+        @Test
+        fun `restart microseconds when there are too many calls`() {
+            nextValue() shouldBeLessThan NANOS_PER_MICROSECOND
         }
     }
 }

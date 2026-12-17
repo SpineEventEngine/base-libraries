@@ -57,8 +57,8 @@ public final class Time {
      * by the emulated nanosecond value.
      *
      * <p>The emulated value consists of microseconds, which are computed in a thread-safe
-     * incremental way, and of random nanoseconds. It never exceeds {@code 999 999},
-     * leaving the millisecond value intact.
+     * incremental way, and of random nanoseconds from {@code 0} to {@code 999}. The value
+     * never exceeds {@code 999 999}, leaving the millisecond value intact.
      *
      * <p>Unlike {@link #currentTime()}, this method <strong>always</strong> relies on the system
      * milliseconds.
@@ -172,7 +172,8 @@ public final class Time {
     }
 
     /**
-     * Provides an incremental value of nanoseconds for the local JVM.
+     * Provides an emulated sub-millisecond value for the local JVM, which combines
+     * incremental microseconds with random nanoseconds.
      *
      * <p>In most cases, the JVM and underlying OS provide the millisecond-level precision at best.
      * Therefore, the messages produced in such a virtual machine are often stamped
@@ -202,14 +203,15 @@ public final class Time {
      * <p>The microseconds are reset for each new passed {@code seconds} and {@code nanos}
      * values. That allows receiving {@code 1 000} distinct time values per millisecond.
      *
-     * <p>In case the upper bound is reached, meaning that there were more than
-     * {@code 1 000} calls to this class within a millisecond, the microseconds are reset
-     * back to {@code 0}.
+     * <p>In case the upper bound of the microseconds is reached, meaning that there were
+     * more than {@code 1 000} calls to this class within a millisecond, the microseconds
+     * are reset back to {@code 0}.
      */
     @ThreadSafe
     static final class IncrementalNanos {
 
-        private static final int MAX_VALUE = 1_000_000;
+        @SuppressWarnings("NumericCastThatLosesPrecision")
+        private static final int NANOS_PER_MILLISECOND = (int) MILLISECONDS.toNanos(1);
 
         @VisibleForTesting
         @SuppressWarnings("NumericCastThatLosesPrecision")
@@ -225,7 +227,7 @@ public final class Time {
         private synchronized int getNextValue(long seconds, int nanos) {
             if (previousSeconds == seconds && previousNanos == nanos) {
                 counter += NANOS_PER_MICROSECOND;
-                counter = counter % MAX_VALUE;
+                counter = counter % NANOS_PER_MILLISECOND;
             } else {
                 counter = 0;
             }
