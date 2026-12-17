@@ -30,7 +30,11 @@ buildscript {
     configurations {
         all {
             resolutionStrategy {
-                force(io.spine.dependency.local.Reflect.lib)
+                force(
+                    io.spine.dependency.lib.Kotlin.bom,
+                    io.spine.dependency.local.Base.annotations,
+                    io.spine.dependency.local.Reflect.lib,
+                )
             }
         }
     }
