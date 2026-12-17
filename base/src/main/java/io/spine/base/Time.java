@@ -21,6 +21,7 @@ import io.spine.annotation.VisibleForTesting;
 
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.concurrent.ThreadLocalRandom;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.concurrent.TimeUnit.MICROSECONDS;
@@ -55,8 +56,9 @@ public final class Time {
      * of a single JVM. This is achieved by incrementing the default system time millis
      * by the emulated nanosecond value.
      *
-     * <p>The nanoseconds are computed in a thread-safe incremental way starting at zero
-     * and ending by {@code 999 999}, leaving the millisecond value intact.
+     * <p>The emulated value consists of microseconds, which are computed in a thread-safe
+     * incremental way, and of random nanoseconds. It never exceeds {@code 999 999},
+     * leaving the millisecond value intact.
      *
      * <p>Unlike {@link #currentTime()}, this method <strong>always</strong> relies on the system
      * milliseconds.
@@ -180,19 +182,28 @@ public final class Time {
      * <p>This class is designed to emulate the nanoseconds and provide incremental values
      * for the consecutive calls.
      *
-     * <p>Due to the limitations of the most storage engines, which round the time values to
-     * the nearest or the lowest microsecond, the nanosecond values produced by
-     * this class are incremented by {@code 1 000} nanoseconds, i.e. by {@code 1} microsecond
-     * per call.
+     * <p>An emulated value consists of two parts:
+     * <ol>
+     *     <li>Microseconds, which start at {@code 0} and are incremented by {@code 1} per call.
+     *     <li>Nanoseconds from {@code 0} to {@code 999}, which are random for each call.
+     * </ol>
      *
-     * <p>The returned nanosecond value starts at {@code 0} and never exceeds {@code 999 999}.
-     * It is designed to keep the millisecond value provided by a typical-JVM system clock intact.
+     * <p>The microseconds make the values distinct and ordered within the local JVM.
+     * The random nanoseconds make it less likely that the values produced at the same time
+     * by different JVMs are equal.
      *
-     * <p>The nanosecond value is reset for each new passed {@code seconds} and {@code nanos}
+     * <p>Most storage engines round the time values to the lowest or the nearest microsecond.
+     * Rounding to the lowest one keeps the values distinct. Rounding to the nearest one may
+     * make two consecutive values equal, depending on their random parts.
+     *
+     * <p>The returned value never exceeds {@code 999 999}. It is designed to keep
+     * the millisecond value provided by a typical JVM system clock intact.
+     *
+     * <p>The microseconds are reset for each new passed {@code seconds} and {@code nanos}
      * values. That allows receiving {@code 1 000} distinct time values per millisecond.
      *
-     * <p>In case the upper bound of the nanos is reached, meaning that there were more than
-     * {@code 1 000} calls to this class within a millisecond, the nanosecond value is reset
+     * <p>In case the upper bound is reached, meaning that there were more than
+     * {@code 1 000} calls to this class within a millisecond, the microseconds are reset
      * back to {@code 0}.
      */
     @ThreadSafe
@@ -200,8 +211,9 @@ public final class Time {
 
         private static final int MAX_VALUE = 1_000_000;
 
+        @VisibleForTesting
         @SuppressWarnings("NumericCastThatLosesPrecision")
-        private static final int NANOS_PER_MICROSECOND = (int) MICROSECONDS.toNanos(1);
+        static final int NANOS_PER_MICROSECOND = (int) MICROSECONDS.toNanos(1);
 
         private static final IncrementalNanos instance = new IncrementalNanos();
 
@@ -219,11 +231,16 @@ public final class Time {
             }
             previousSeconds = seconds;
             previousNanos = nanos;
-            return counter;
+            return counter + randomNanos();
+        }
+
+        private static int randomNanos() {
+            return ThreadLocalRandom.current()
+                                    .nextInt(NANOS_PER_MICROSECOND);
         }
 
         /**
-         * Obtains the next nanosecond value.
+         * Obtains the next emulated value for the given point in time.
          */
         static int valueForTime(long seconds, int nanos) {
             return instance.getNextValue(seconds, nanos);
