@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" charset="UTF-8">
+    <title>AnyPacker</title>
+    <link href="../../../images/logo-icon.svg" rel="icon" type="image/svg">
+        <script>var pathToRoot = "../../../";</script>
+    <script>document.documentElement.classList.replace("no-js", "js");</script>
+    <script>const storage = localStorage.getItem("dokka-dark-mode")
+      if (storage == null) {
+        const osDarkSchemePreferred = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (osDarkSchemePreferred === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      } else {
+        const savedDarkMode = JSON.parse(storage)
+        if (savedDarkMode === true) {
+          document.getElementsByTagName("html")[0].classList.add("theme-dark")
+        }
+      }
+    </script>
+<script type="text/javascript" src="../../../scripts/sourceset_dependencies.js" async="async"></script>
+<link href="../../../styles/style.css" rel="Stylesheet">
+<link href="../../../styles/main.css" rel="Stylesheet">
+<link href="../../../styles/prism.css" rel="Stylesheet">
+<link href="../../../styles/logo-styles.css" rel="Stylesheet">
+<link href="../../../ui-kit/ui-kit.min.css" rel="Stylesheet">
+<script type="text/javascript" src="../../../scripts/safe-local-storage_blocking.js"></script>
+<script type="text/javascript" src="../../../scripts/navigation-loader.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/platform-content-handler.js" async="async"></script>
+<script type="text/javascript" src="../../../scripts/main.js" defer="defer"></script>
+<script type="text/javascript" src="../../../scripts/prism.js" async="async"></script>
+<script type="text/javascript" src="../../../ui-kit/ui-kit.min.js" defer="defer"></script>
+<link href="../../../images/logo-icon.svg">
+<link href="../../../styles/custom-styles.css" rel="Stylesheet">
+</head>
+<body>
+<div class="root">
+    <header class="navigation theme-dark" id="navigation-wrapper" role="banner">
+            <a class="library-name--link" href="../../../index.html" tabindex="1">
+                    Base Library
+            </a>
+        <button class="navigation-controls--btn navigation-controls--btn_toc ui-kit_mobile-only" id="toc-toggle"
+                type="button">Toggle table of contents
+        </button>
+        <div class="navigation-controls--break ui-kit_mobile-only"></div>
+        <div class="library-version" id="library-version">
+2.0.0-M1        </div>
+        <div class="navigation-controls">
+        <ul class="filter-section filter-section_loading" id="filter-section" aria-label="Target filter">
+                <button class="platform-tag platform-selector jvm-like" data-active="" aria-pressed="true"
+                        data-filter=":base/main">jvm</button>
+            <div class="dropdown filter-section--dropdown" data-role="dropdown" id="filter-section-dropdown">
+                <button class="button button_dropdown filter-section--dropdown-toggle" role="combobox"
+                        data-role="dropdown-toggle"
+                        aria-controls="platform-tags-listbox"
+                        aria-haspopup="listbox"
+                        aria-expanded="false"
+                        aria-label="Toggle source sets"
+                ></button>
+                <ul role="listbox" id="platform-tags-listbox" class="dropdown--list" data-role="dropdown-listbox" aria-label="Target filter">
+                    <div class="dropdown--header"><span>Target filter</span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close target filter">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                        <li role="option" class="dropdown--option platform-selector-option jvm-like" tabindex="0">
+                            <label class="checkbox">
+                                <input type="checkbox" class="checkbox--input" id=":base/main"
+                                       data-filter=":base/main"/>
+                                <span class="checkbox--icon"></span>
+                                jvm
+                            </label>
+                        </li>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </ul>
+            <button class="navigation-controls--btn navigation-controls--btn_theme" id="theme-toggle-button"
+                    type="button">Switch theme
+            </button>
+            <div class="navigation-controls--btn navigation-controls--btn_search" id="searchBar" role="button">Search in
+                API
+            </div>
+        </div>
+    </header>
+    <div id="container">
+        <nav id="leftColumn" class="sidebar" data-item-type="SECTION" data-item-config='{"defaultSize": 280, "minSize": 200, "maxSize": 400}'>
+            <a class="toc--skip-link" href="#main">Skip to content</a>
+            <div class="dropdown theme-dark_mobile" data-role="dropdown" id="toc-dropdown">
+                <ul role="listbox" id="toc-listbox" class="dropdown--list dropdown--list_toc-list"
+                    data-role="dropdown-listbox" aria-label="Table of contents">
+                    <div class="dropdown--header">
+                            <span>
+                                    Base Library
+                            </span>
+                        <button class="button" data-role="dropdown-toggle" aria-label="Close table of contents">
+                            <i class="ui-kit-icon ui-kit-icon_cross"></i>
+                        </button>
+                    </div>
+                    <div class="sidebar--inner" id="sideMenu"></div>
+                </ul>
+                <div class="dropdown--overlay"></div>
+            </div>
+        </nav>
+        <div id="resizer" class="resizer" data-item-type="BAR"></div>
+        <div id="main" data-item-type="SECTION" role="main">
+<div class="main-content" data-page-type="classlike" id="content" pageIds="Base Library::io.spine.protobuf/AnyPacker///PointingToDeclaration//256907473">
+  <div class="breadcrumbs"><a href="../../../index.html">Base Library</a><span class="delimiter">/</span><a href="../index.html">io.spine.protobuf</a><span class="delimiter">/</span><span class="current">AnyPacker</span></div>
+  <div class="cover ">
+    <h1 class="cover"><span>Any</span><wbr></wbr><span><span>Packer</span></span></h1>
+    <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":base/main"><div class="symbol monospace"><span class="token keyword">class </span><a href="index.html">AnyPacker</a></div><p class="paragraph">Utilities for packing messages into <span data-unresolved-link="com.google.protobuf/Any///PointingToDeclaration/">Any</span> and unpacking them. </p><h2 class="">Type URLs</h2><p class="paragraph">When packing any message, the <code class="lang-java">AnyPacker</code> writes the type URL in this form: <code class="lang-java">{@value #TYPE_URL_PREFIX}/full.type.Name</code>. </p><p class="paragraph">When unpacking, the <code class="lang-java">AnyPacker</code> obtains a Java class matching the type name in the type URL of the given instance of <span data-unresolved-link="com.google.protobuf/Any///PointingToDeclaration/">Any</span>. The prefix of the URL is ignored, so instances packed with any prefix, such as <code class="lang-java">type.googleapis.com</code>, are unpacked the same way. </p><p class="paragraph">The prefix does not identify a type. Protobuf identifies a type by its fully qualified name, and the prefix of a type URL is arbitrary: Protobuf runtimes take the type name from the part of the URL after the last slash. </p><h2 class="">Memoization of unpacked messages</h2><p class="paragraph">An instance of <code class="lang-java">Any</code> remembers the message it was unpacked into, so that unpacking the same instance again does not parse the packed bytes anew. Please mind the consequences: </p><ul><li>Unpacking the same instance of <code class="lang-java">Any</code> more than once may return the same instance of the message. It is safe because messages are immutable. Please compare unpacked messages using <code class="lang-java">equals()</code>, and do not rely on getting either the same or a new instance. </li><li>An unpacked instance of <code class="lang-java">Any</code> holds a strong reference to the parsed message for as long as the instance itself is reachable. A long-lived <code class="lang-java">Any</code> thus keeps both the serialized and the parsed forms of the message in memory. </li></ul><p class="paragraph"><strong>Implementation Note:</strong> Unpacking is delegated to <span data-unresolved-link="com.google.protobuf/Any/unpackSameTypeAs/#T/PointingToDeclaration/">unpackSameTypeAs</span>, which remembers the parsed message in the instance of <code class="lang-java">Any</code>. The details below describe the Protobuf Java runtime this library is built with. </p><ul><li>The remembered message is not a part of the value of <code class="lang-java">Any</code>. It affects neither equality nor serialization, and it is not passed to a builder. An equal instance of <code class="lang-java">Any</code>, e.g. the one obtained by parsing, is unpacked anew. </li><li>Threads unpacking the same instance of <code class="lang-java">Any</code> for the first time simultaneously may each parse the bytes and get distinct but equal messages. </li><li><code class="lang-java">Any</code> remembers the message along with its Java class, and refuses to unpack into another class representing the same Protobuf type, such as <span data-unresolved-link="com.google.protobuf/DynamicMessage///PointingToDeclaration/">DynamicMessage</span>. <a href="../../io.spine.type/-unexpected-type-exception/index.html">UnexpectedTypeException</a> is thrown in such a case. </li></ul><p class="paragraph">This class does not use <span data-unresolved-link="com.google.protobuf/Any/unpack/#java.lang.Class&amp;lt;T&amp;gt;/PointingToDeclaration/">unpack</span> because that method obtains the default instance of the message by calling <code class="lang-java">getDefaultInstance()</code> reflectively each time it parses the bytes. The exemplar passed to <code class="lang-java">unpackSameTypeAs()</code> comes from <span data-unresolved-link="io.spine.protobuf/Messages/getDefaultInstance/#java.lang.Class&amp;lt;M&amp;gt;/PointingToDeclaration/">getDefaultInstance</span>, which performs such a call only once per message class.</p><h4 class="tableheader">See also</h4><div class="table"><div class="table-row table-row_content" data-filterable-current=":base/main" data-filterable-set=":base/main"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><span data-unresolved-link="com.google.protobuf/Any/pack/#T#java.lang.String/PointingToDeclaration/"><span><span>Any</span></span></span></div></span></div><div></div></div></div><div class="table-row table-row_content" data-filterable-current=":base/main" data-filterable-set=":base/main"><div class="main-subrow keyValue "><div class=""><span class="inline-flex"><div><a href="unpack.html"><span><span>unpack(Any)</span></span></a></div></span></div><div></div></div></div></div></div></div>
+  </div>
+  <div class="tabbedcontent">
+    <div class="tabs-section" tabs-section="tabs-section"><button class="section-tab" data-active="" data-togglable="CONSTRUCTOR,TYPE,PROPERTY,FUNCTION">Members</button></div>
+    <div class="tabs-section-body">
+      <div data-togglable="PROPERTY">
+        <h2 class="tableheader">Properties</h2>
+        <div class="table"><a data-name="1499081508%2FProperties%2F256907473" anchor-label="TYPE_URL_PREFIX" id="1499081508%2FProperties%2F256907473" data-filterable-set=":base/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":base/main" data-filterable-set=":base/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-t-y-p-e_-u-r-l_-p-r-e-f-i-x.html"><span>TYPE_</span><wbr></wbr><span>URL_</span><wbr></wbr><span>PREFIX</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1499081508%2FProperties%2F256907473"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":base/main"><div class="symbol monospace"><span class="token keyword">val </span><a href="-t-y-p-e_-u-r-l_-p-r-e-f-i-x.html">TYPE_URL_PREFIX</a><span class="token operator">: </span><a href="https://cr.openjdk.org/~iris/se/17/latestSpec/api/java.base/java/lang/String.html">String</a><span class="token operator"> = </span><span class="token string">&quot;p&quot;</span></div><div class="brief ">The prefix of the type URLs this class writes when packing messages.</div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="-1045439425%2FProperties%2F256907473" anchor-label="TYPE_URL_SEPARATOR" id="-1045439425%2FProperties%2F256907473" data-filterable-set=":base/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":base/main" data-filterable-set=":base/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="-t-y-p-e_-u-r-l_-s-e-p-a-r-a-t-o-r.html"><span>TYPE_</span><wbr></wbr><span>URL_</span><wbr></wbr><span>SEPARATOR</span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="-1045439425%2FProperties%2F256907473"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":base/main"><div class="symbol monospace"><span class="token keyword">val </span><a href="-t-y-p-e_-u-r-l_-s-e-p-a-r-a-t-o-r.html">TYPE_URL_SEPARATOR</a><span class="token operator">: </span><a href="https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-char/index.html">Char</a><span class="token operator"> = </span><span class="token string">&quot;/&quot;</span></div><div class="brief ">The character separating the prefix of a type URL from the type name.</div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div data-togglable="FUNCTION">
+        <h2 class="tableheader">Functions</h2>
+        <div class="table"><a data-name="2001622848%2FFunctions%2F256907473" anchor-label="pack" id="2001622848%2FFunctions%2F256907473" data-filterable-set=":base/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":base/main" data-filterable-set=":base/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="pack.html"><span><span>pack</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="2001622848%2FFunctions%2F256907473"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":base/main"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="pack.html"><span class="token function">pack</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">message<span class="token operator">: </span><span data-unresolved-link="com.google.protobuf/Message///PointingToDeclaration/">Message</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="com.google.protobuf/Any///PointingToDeclaration/">Any</span></div><div class="brief ">Wraps <span data-unresolved-link="com.google.protobuf/Message///PointingToDeclaration/">Message</span> object inside of <span data-unresolved-link="com.google.protobuf/Any///PointingToDeclaration/">Any</span> instance.</div><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="pack.html"><span class="token function">pack</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">iterator<span class="token operator">: </span><a href="https://cr.openjdk.org/~iris/se/17/latestSpec/api/java.base/java/util/Iterator.html">Iterator</a><span class="token operator">&lt;</span><span data-unresolved-link="com.google.protobuf/Message///PointingToDeclaration/">Message</span><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="https://cr.openjdk.org/~iris/se/17/latestSpec/api/java.base/java/util/Iterator.html">Iterator</a><span class="token operator">&lt;</span><span data-unresolved-link="com.google.protobuf/Any///PointingToDeclaration/">Any</span><span class="token operator">&gt;</span></div><div class="brief ">Creates an iterator that packs each incoming message into <code class="lang-java">Any</code>.</div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="1070185905%2FFunctions%2F256907473" anchor-label="unpack" id="1070185905%2FFunctions%2F256907473" data-filterable-set=":base/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":base/main" data-filterable-set=":base/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="unpack.html"><span><span>unpack</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="1070185905%2FFunctions%2F256907473"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":base/main"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="unpack.html"><span class="token function">unpack</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">any<span class="token operator">: </span><span data-unresolved-link="com.google.protobuf/Any///PointingToDeclaration/">Any</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span data-unresolved-link="com.google.protobuf/Message///PointingToDeclaration/">Message</span></div><div class="brief ">Unwraps <code class="lang-java">Any</code> value into an instance of the type named in the <span data-unresolved-link="com.google.protobuf/Any/getTypeUrl/#/PointingToDeclaration/">type URL</span>.</div><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="unpack.html">T</a><span class="token operator"> : </span><span data-unresolved-link="com.google.protobuf/Message///PointingToDeclaration/">Message</span><span class="token operator">?</span><span class="token operator">&gt; </span><a href="unpack.html"><span class="token function">unpack</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">any<span class="token operator">: </span><span data-unresolved-link="com.google.protobuf/Any///PointingToDeclaration/">Any</span><span class="token punctuation">, </span></span><span class="parameter ">cls<span class="token operator">: </span><a href="https://cr.openjdk.org/~iris/se/17/latestSpec/api/java.base/java/lang/Class.html">Class</a><span class="token operator">&lt;</span><a href="unpack.html">T</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><a href="unpack.html">T</a></div><div class="brief ">Unwraps <span data-unresolved-link="com.google.protobuf/Any///PointingToDeclaration/">Any</span> value into an instance of the given class.</div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+<a data-name="363794346%2FFunctions%2F256907473" anchor-label="unpackFunc" id="363794346%2FFunctions%2F256907473" data-filterable-set=":base/main"></a>
+          <div class="table-row table-row_content" data-filterable-current=":base/main" data-filterable-set=":base/main">
+            <div class="main-subrow keyValue ">
+              <div class=""><span class="inline-flex">
+                  <div><a href="unpack-func.html"><span>unpack</span><wbr></wbr><span><span>Func</span></span></a></div>
+<span class="anchor-wrapper"><span class="anchor-icon" pointing-to="363794346%2FFunctions%2F256907473"></span>
+                    <div class="copy-popup-wrapper "><span class="copy-popup-icon"></span><span>Link copied to clipboard</span></div>
+                  </span></span></div>
+              <div>
+                <div class="title">
+                  <div class="platform-hinted " data-platform-hinted="data-platform-hinted"><div class="content sourceset-dependent-content" data-active="" data-togglable=":base/main"><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><a href="unpack-func.html"><span class="token function">unpackFunc</span></a><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token operator">: </span><span class="token punctuation">(</span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jspecify.annotations/Nullable///PointingToDeclaration/"><span class="token annotation builtin">Nullable</span></span> </span><span data-unresolved-link="com.google.protobuf/Any///PointingToDeclaration/">Any</span><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jspecify.annotations/Nullable///PointingToDeclaration/"><span class="token annotation builtin">Nullable</span></span> </span><span data-unresolved-link="com.google.protobuf/Message///PointingToDeclaration/">Message</span></div><div class="brief ">Provides the function for unpacking messages from <code class="lang-java">Any</code>.</div><div class="symbol monospace"><span class="token keyword">open </span><span class="token keyword">fun </span><span class="token operator">&lt;</span><a href="unpack-func.html">T</a><span class="token operator"> : </span><span data-unresolved-link="com.google.protobuf/Message///PointingToDeclaration/">Message</span><span class="token operator">?</span><span class="token operator">&gt; </span><a href="unpack-func.html"><span class="token function">unpackFunc</span></a><span class="token punctuation">(</span><span class="parameters "><span class="parameter ">type<span class="token operator">: </span><a href="https://cr.openjdk.org/~iris/se/17/latestSpec/api/java.base/java/lang/Class.html">Class</a><span class="token operator">&lt;</span><a href="unpack-func.html">T</a><span class="token operator">&gt;</span></span></span><span class="token punctuation">)</span><span class="token operator">: </span><span class="token punctuation">(</span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jspecify.annotations/Nullable///PointingToDeclaration/"><span class="token annotation builtin">Nullable</span></span> </span><span data-unresolved-link="com.google.protobuf/Any///PointingToDeclaration/">Any</span><span class="token punctuation">)</span><span class="token operator"> -&gt; </span><span><span class="token annotation builtin">@</span><span data-unresolved-link="org.jspecify.annotations/Nullable///PointingToDeclaration/"><span class="token annotation builtin">Nullable</span></span> </span><a href="unpack-func.html">T</a></div><div class="brief ">Provides the function for unpacking messages of a given type from <code class="lang-java">Any</code>.</div></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    <div class="footer">
+        <div class="footer--container">
+            <a href="#content" id="go-to-top-link" class="footer--button footer--button_go-to-top"></a>
+            <div class="footer--content">
+                <div>
+                    <span>Generated by </span>
+                    <a class="footer--link footer--link_external" href="https://github.com/Kotlin/dokka">
+                        Dokka
+                    </a>
+                    <div>Copyright 2026 CodeMatters, Lda.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
