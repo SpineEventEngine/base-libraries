@@ -15,13 +15,14 @@
 import io.spine.dependency.lib.Jackson
 import io.spine.dependency.lib.Jackson.DataFormat
 import io.spine.dependency.lib.Jackson.DataType
+import io.spine.dependency.local.Annotations
 
 plugins {
     module
 }
 
 dependencies {
-    implementation(project(":annotations"))
+    implementation(Annotations.lib)
     implementation(project(":base"))
     implementation(platform(Jackson.bom))
     with(Jackson) {

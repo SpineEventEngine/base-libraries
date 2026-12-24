@@ -7,9 +7,7 @@
 This repository contains common data types and utilities used by
 the Spine SDK subprojects (e.g. [core-jvm][core-jvm]).
 
-## The `annotations` module
-
-Contains annotation types used by the Spine SDK.
+The annotation types used by the Spine SDK are in the [`annotations`][annotations] repository.
 
 ## The `base` module
 
@@ -67,6 +65,7 @@ dependencies {
 [codecov-badge]: https://codecov.io/gh/SpineEventEngine/base-libraries/branch/master/graph/badge.svg
 [license-badge]: https://img.shields.io/badge/license-Apache%20License%202.0-blue.svg?style=flat
 [license]: http://www.apache.org/licenses/LICENSE-2.0
+[annotations]: https://github.com/SpineEventEngine/annotations
 [core-jvm]: https://github.com/SpineEventEngine/core-jvm 
 [spine-client]: https://github.com/SpineEventEngine/core-jvm/tree/master/client
 [spine-server]: https://github.com/SpineEventEngine/core-jvm/tree/master/server
