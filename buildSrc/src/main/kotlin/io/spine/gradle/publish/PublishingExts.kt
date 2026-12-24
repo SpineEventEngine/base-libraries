@@ -62,6 +62,38 @@ internal fun Project.mavenPublications(): Collection<MavenPublication> {
 }
 
 /**
+ * Obtains the tasks that are switched off with `enabled = false` among those uploading
+ * the given [publication] of this project to Maven repositories.
+ *
+ * A task switched off with `onlyIf` is not among them, since the condition is not known
+ * until the task is about to run.
+ *
+ * Call this function once the project is evaluated, as its build script may
+ * disable the tasks.
+ */
+internal fun Project.disabledUploads(
+    publication: MavenPublication
+): List<PublishToMavenRepository> = uploads(publication).filter { !it.enabled }
+
+/**
+ * Tells whether the given [publication] of this project has tasks uploading it to Maven
+ * repositories, all of them are [disabled][disabledUploads], and the project has no enabled
+ * upload to the Gradle Plugin Portal.
+ *
+ * The Portal gets files of the publications too. Which ones is not checked here, so no
+ * publication of a project uploading to the Portal is treated as local-only.
+ */
+internal fun Project.isLocalOnly(publication: MavenPublication): Boolean {
+    val uploads = uploads(publication)
+    return uploads.isNotEmpty() &&
+            uploads.none { it.enabled } &&
+            PluginPortal.enabledUploads(this).isEmpty()
+}
+
+private fun Project.uploads(publication: MavenPublication): List<PublishToMavenRepository> =
+    tasks.withType<PublishToMavenRepository>().filter { it.publication == publication }
+
+/**
  * Tells whether this publication is the marker of a Gradle plugin, which consists
  * of a POM pointing at the publication of the plugin.
  *
@@ -170,12 +202,6 @@ private fun Project.attachCredentialsVerification(destinations: Set<Repository>)
 }
 
 /**
- * The name of the task uploading to the Gradle Plugin Portal, registered by
- * the `com.gradle.plugin-publish` plugin.
- */
-private const val PLUGIN_PORTAL_TASK = "publishPlugins"
-
-/**
  * Makes every task of this project that uploads to a Maven repository, or to the Gradle
  * Plugin Portal, depend on the tasks with the given name in all projects of the build.
  *
@@ -187,6 +213,10 @@ private const val PLUGIN_PORTAL_TASK = "publishPlugins"
  * publishes with `--continue`. Under this flag, Gradle still runs a task ordered
  * after a failed one, but never a task that depends on it.
  *
+ * The task of the Portal depends on them also when it runs with `--validate-only`,
+ * uploading nothing: the option is not known until the task runs. So, the validation
+ * builds what the uploads wait for (see [PluginPortal]).
+ *
  * Publishing to Maven Local is not affected: a local version can be overwritten.
  */
 internal fun Project.requireBeforeUploads(taskName: String) {
@@ -196,7 +226,7 @@ internal fun Project.requireBeforeUploads(taskName: String) {
         rootProject.allprojects.map { project -> project.tasks.named { it == taskName } }
     }
     tasks.withType<PublishToMavenRepository>().configureEach { dependsOn(required) }
-    tasks.named { it == PLUGIN_PORTAL_TASK }.configureEach { dependsOn(required) }
+    tasks.named { it == PluginPortal.uploadTaskName }.configureEach { dependsOn(required) }
 }
 
 private fun Project.bindToRootPublish() {
