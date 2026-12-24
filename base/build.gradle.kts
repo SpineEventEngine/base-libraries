@@ -19,6 +19,7 @@ import io.spine.dependency.lib.AutoServiceKsp
 import io.spine.dependency.lib.Guava
 import io.spine.dependency.lib.Kotlin
 import io.spine.dependency.lib.Protobuf
+import io.spine.dependency.local.Annotations
 import io.spine.dependency.local.Base
 import io.spine.dependency.local.Logging
 import io.spine.dependency.local.Reflect
@@ -40,7 +41,7 @@ dependencies {
     compileOnly(AutoService.annotations)
     ksp(AutoServiceKsp.processor)
 
-    api(project(":annotations"))
+    api(Annotations.lib)
     api(JSpecify.annotations)
     Protobuf.libs.forEach { api(it) }
     api(Guava.lib)

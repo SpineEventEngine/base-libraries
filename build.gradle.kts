@@ -15,6 +15,7 @@
 @file:Suppress("RemoveRedundantQualifierName") // Cannot use imports in some places.
 
 import io.spine.dependency.boms.BomsPlugin
+import io.spine.dependency.local.Annotations
 import io.spine.dependency.local.Base
 import io.spine.dependency.local.Logging
 import io.spine.gradle.publish.PublishingRepos
@@ -35,7 +36,7 @@ buildscript {
                 // when the build passes without it.
                 force(
                     io.spine.dependency.lib.Kotlin.bom,
-                    io.spine.dependency.local.Base.annotations,
+                    io.spine.dependency.local.Annotations.lib,
                     io.spine.dependency.local.Reflect.lib,
                 )
             }
@@ -73,7 +74,6 @@ allprojects {
 }
 
 dependencies {
-    dokka(project(":annotations"))
     dokka(project(":base"))
     dokka(project(":format"))
 }
@@ -81,7 +81,7 @@ dependencies {
 configurations.all {
     resolutionStrategy {
         force(
-            Base.annotations,
+            Annotations.lib,
             Base.lib,
             Logging.lib,
         )
