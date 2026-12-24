@@ -36,7 +36,7 @@ buildscript {
                 // when the build passes without it.
                 force(
                     io.spine.dependency.lib.Kotlin.bom,
-                    io.spine.dependency.local.Annotations.lib,
+                    io.spine.dependency.local.Annotations.libForBuildScript,
                     io.spine.dependency.local.Reflect.lib,
                 )
             }
